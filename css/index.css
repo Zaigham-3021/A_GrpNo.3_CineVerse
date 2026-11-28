@@ -1,0 +1,173 @@
+/* ==========================================================================
+   CineVerse – index.css
+   Page-specific styles for the Homepage (index.html).
+
+   Sections covered here:
+   5.  Hero carousel
+   9.  Coming-soon cards
+   10. Genre cards
+   11. Promotional banner
+   ========================================================================== */
+
+/* 5. HERO CAROUSEL ======================================================= */
+.hero { position: relative; height: min(82vh, 760px); min-height: 540px; overflow: hidden; background: var(--bg-main); }
+
+.hero__slide {
+  position: absolute; inset: 0;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+.hero__slide.is-active { opacity: 1; visibility: visible; }
+
+.hero__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; transform: scale(1.04); transition: transform 7s ease; }
+.hero__slide.is-active .hero__bg { transform: scale(1); }
+
+.hero__overlay {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(7, 20, 38, 0.97) 0%, rgba(7, 20, 38, 0.82) 35%, rgba(7, 20, 38, 0.25) 70%, rgba(7, 20, 38, 0.1) 100%),
+    linear-gradient(0deg, var(--bg-main) 0%, rgba(7, 20, 38, 0) 35%);
+}
+
+.hero__slide > .container { height: 100%; }
+.hero__content { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; height: 100%; max-width: 620px; padding-bottom: 40px; }
+.hero__slide.is-active .hero__content > * { animation: fadeUp 0.7s ease both; }
+.hero__slide.is-active .hero__content > *:nth-child(2) { animation-delay: 0.08s; }
+.hero__slide.is-active .hero__content > *:nth-child(3) { animation-delay: 0.16s; }
+.hero__slide.is-active .hero__content > *:nth-child(4) { animation-delay: 0.24s; }
+.hero__slide.is-active .hero__content > *:nth-child(5) { animation-delay: 0.32s; }
+
+.hero__label { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 18px; color: var(--cyan); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
+.hero__label::before { content: ""; width: 28px; height: 2px; background: var(--cyan); }
+
+.hero__title { font-size: clamp(2.4rem, 5.4vw, 4.4rem); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 16px; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.4); }
+
+.hero__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 18px; color: var(--text-secondary); font-size: 0.95rem; }
+.hero__meta .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--text-muted); }
+
+.hero__desc {
+  color: var(--text-secondary); font-size: 1.05rem; margin-bottom: 30px; max-width: 540px;
+  display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.hero__actions { display: flex; flex-wrap: wrap; gap: 14px; }
+
+.hero__controls { position: absolute; z-index: 3; left: 0; right: 0; bottom: 48px; }
+.hero__controls .container { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+
+.hero__dots { display: flex; gap: 8px; }
+.hero__dot { width: 10px; height: 10px; border-radius: 999px; background: rgba(167, 183, 204, 0.35); transition: width var(--transition), background var(--transition); }
+.hero__dot:hover { background: var(--text-secondary); }
+.hero__dot.is-active { width: 30px; background: var(--cyan); }
+
+.icon-btn {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0;
+  border-radius: 50%; border: 1px solid rgba(167, 183, 204, 0.25);
+  background: rgba(16, 35, 61, 0.75); color: var(--text-main); backdrop-filter: blur(6px);
+  transition: border-color var(--transition), color var(--transition), background var(--transition), opacity var(--transition);
+}
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+.icon-btn:disabled { opacity: 0.35; pointer-events: none; }
+
+/* 9. COMING-SOON CARDS =================================================== */
+.upcoming-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+
+.upcoming-card {
+  position: relative; display: grid; grid-template-columns: 140px 1fr; gap: 20px;
+  padding: 16px; border-radius: var(--radius-lg);
+  background: var(--bg-card); border: 1px solid var(--border-subtle);
+  overflow: hidden; isolation: isolate;
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+.upcoming-card__bg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: 0.12; transition: opacity var(--transition); }
+.upcoming-card:hover { border-color: rgba(0, 194, 209, 0.35); transform: translateY(-3px); box-shadow: var(--shadow-card); }
+.upcoming-card:hover .upcoming-card__bg { opacity: 0.2; }
+
+.upcoming-card__poster { aspect-ratio: 2 / 3; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-soft); }
+.upcoming-card__poster img { width: 100%; height: 100%; object-fit: cover; }
+
+.upcoming-card__body { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 4px 0; }
+.upcoming-card__date { display: inline-flex; align-items: center; gap: 8px; color: var(--cyan); font-weight: 600; font-size: 0.88rem; }
+.upcoming-card__date svg { width: 16px; height: 16px; }
+.upcoming-card__title { font-size: 1.25rem; }
+.upcoming-card__genres { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { padding: 3px 10px; border-radius: 999px; background: var(--bg-elevated); color: var(--text-secondary); font-size: 0.78rem; }
+.upcoming-card__desc { color: var(--text-secondary); font-size: 0.9rem; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.upcoming-card__body .btn { align-self: flex-start; margin-top: auto; }
+
+.countdown { color: var(--text-muted); font-size: 0.82rem; }
+
+/* 10. GENRE CARDS ======================================================== */
+.genre-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+.genre-card {
+  position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+  aspect-ratio: 16 / 9; padding: 18px;
+  border-radius: var(--radius-lg); overflow: hidden; isolation: isolate;
+  border: 1px solid var(--border-subtle);
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+.genre-card img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+.genre-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(20deg, rgba(7, 20, 38, 0.95) 10%, rgba(11, 27, 48, 0.55) 60%, rgba(40, 120, 255, 0.25) 100%); transition: background var(--transition); }
+.genre-card:hover { transform: translateY(-4px); border-color: var(--cyan); box-shadow: var(--shadow-card); }
+.genre-card:hover img { transform: scale(1.07); }
+.genre-card__name { font-family: var(--font-heading); font-weight: 600; font-size: 1.2rem; }
+.genre-card__count { display: block; color: var(--text-secondary); font-size: 0.82rem; font-family: var(--font-body); font-weight: 400; }
+.genre-card__arrow { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(240, 246, 255, 0.12); transition: background var(--transition), color var(--transition); }
+.genre-card__arrow svg { width: 18px; height: 18px; }
+.genre-card:hover .genre-card__arrow { background: var(--cyan); color: var(--bg-main); }
+
+/* 11. PROMOTIONAL BANNER ================================================= */
+.promo {
+  position: relative; display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 32px;
+  padding: 56px; border-radius: 24px; overflow: hidden; isolation: isolate;
+  background: linear-gradient(120deg, #0E2A55 0%, #154A9E 55%, #2878FF 100%);
+  box-shadow: 0 20px 50px rgba(8, 30, 70, 0.5);
+}
+.promo::after { content: ""; position: absolute; z-index: -1; right: -120px; top: -120px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, rgba(0, 194, 209, 0.35), transparent 70%); }
+.promo h2 { font-size: clamp(1.7rem, 3.2vw, 2.6rem); font-weight: 700; margin-bottom: 14px; }
+.promo p { color: #D3E2F7; font-size: 1.05rem; margin-bottom: 28px; max-width: 520px; }
+.promo .btn--primary { background: #fff; color: #0E2A55; box-shadow: none; }
+.promo .btn--primary:hover { background: var(--cyan); color: var(--bg-main); }
+.promo__posters { position: relative; height: 240px; }
+.promo__posters img {
+  position: absolute; top: 50%; width: 140px; aspect-ratio: 2 / 3; object-fit: cover;
+  border-radius: var(--radius-md); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+}
+.promo__posters img:nth-child(1) { left: 6%; transform: translateY(-50%) rotate(-8deg); }
+.promo__posters img:nth-child(2) { left: 50%; z-index: 1; transform: translate(-50%, -54%) scale(1.08); }
+.promo__posters img:nth-child(3) { right: 6%; transform: translateY(-50%) rotate(8deg); }
+
+/* Responsive overrides specific to homepage sections */
+@media (max-width: 768px) {
+  .hero { height: auto; min-height: 680px; }
+  .hero__content { padding: 120px 0 120px; justify-content: flex-end; }
+  .hero__overlay { background: linear-gradient(0deg, rgba(7, 20, 38, 1) 0%, rgba(7, 20, 38, 0.85) 45%, rgba(7, 20, 38, 0.3) 100%); }
+  .hero__controls { bottom: 32px; }
+  .hero__controls .container { justify-content: space-between; }
+  .upcoming-grid { grid-template-columns: 1fr; }
+  .upcoming-card__desc { display: -webkit-box; }
+  .genre-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .promo { grid-template-columns: 1fr; padding: 40px 28px; text-align: center; }
+  .promo p { margin-left: auto; margin-right: auto; }
+  .promo__posters { display: none; }
+}
+
+@media (max-width: 1024px) {
+  .genre-grid { grid-template-columns: repeat(3, 1fr); }
+  .upcoming-card { grid-template-columns: 110px 1fr; gap: 16px; }
+  .upcoming-card__desc { display: none; }
+}
+
+@media (max-width: 520px) {
+  .hero__actions .btn { flex: 1; }
+  .genre-card { aspect-ratio: 4 / 3; padding: 14px; }
+  .genre-card__name { font-size: 1.05rem; }
+  .genre-card__arrow { display: none; }
+  .upcoming-card { grid-template-columns: 96px 1fr; padding: 12px; gap: 14px; }
+  .upcoming-card__title { font-size: 1.05rem; }
+  .upcoming-card__desc { display: none; }
+  .section-head__actions .icon-btn { display: none; }
+}
