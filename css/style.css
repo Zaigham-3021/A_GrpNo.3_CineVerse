@@ -1,4 +1,5 @@
 /* ==========================================================================
+<<<<<<< Updated upstream
    CineVerse – Midnight Blue Cinema
    Shared stylesheet for every page.
 
@@ -23,6 +24,25 @@
    18. Placeholder page
    19. Animations
    20. Responsive breakpoints
+=======
+   CineVerse – Shared stylesheet (loaded on every page)
+   Design tokens, base styles, navigation, cards, toolbar, dialog and footer.
+
+   CONTENTS
+   1. Design Tokens
+   2. Reset & Base
+   3. Layout Helpers & Buttons
+   4. Navigation Bar
+   5. Section Headings
+   6. Movie Cards
+   7. Page Header
+   8. Toolbar: Search, Filters, Sorting
+   9. Movie Grid & Empty State
+   10. Movie Details Dialog
+   11. Footer
+   12. Animations
+   13. Responsive Breakpoints
+>>>>>>> Stashed changes
    ========================================================================== */
 
 /* 1. DESIGN TOKENS ======================================================= */
@@ -151,6 +171,24 @@ ul { list-style: none; }
 .pill--cyan { background: rgba(0, 194, 209, 0.15); color: var(--cyan); border: 1px solid rgba(0, 194, 209, 0.35); }
 .pill--dark { background: rgba(7, 20, 38, 0.82); color: var(--text-main); backdrop-filter: blur(6px); }
 
+<<<<<<< Updated upstream
+=======
+/* Icon buttons, genre tags and meta rows (homepage, Now Showing and details dialog) */
+.hero__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 18px; color: var(--text-secondary); font-size: 0.95rem; }
+.hero__meta .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--text-muted); }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0;
+  border-radius: 50%; border: 1px solid rgba(167, 183, 204, 0.25);
+  background: rgba(16, 35, 61, 0.75); color: var(--text-main); backdrop-filter: blur(6px);
+  transition: border-color var(--transition), color var(--transition), background var(--transition), opacity var(--transition);
+}
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+.icon-btn:disabled { opacity: 0.35; pointer-events: none; }
+.upcoming-card__genres { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { padding: 3px 10px; border-radius: 999px; background: var(--bg-elevated); color: var(--text-secondary); font-size: 0.78rem; }
+
+>>>>>>> Stashed changes
 /* 4. NAVIGATION BAR ====================================================== */
 .navbar {
   position: sticky; top: 0; z-index: 100;
@@ -187,6 +225,7 @@ ul { list-style: none; }
 }
 
 .nav-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+<<<<<<< Updated upstream
 
 .nav-search { position: relative; display: flex; align-items: center; }
 .nav-search input {
@@ -269,8 +308,21 @@ ul { list-style: none; }
 .hero__desc {
   color: var(--text-secondary); font-size: 1.05rem; margin-bottom: 30px; max-width: 540px;
   display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-}
+=======
 
+.nav-search { position: relative; display: flex; align-items: center; }
+.nav-search input {
+  width: 220px; height: 40px; padding: 0 14px 0 40px;
+  border-radius: 999px; border: 1px solid var(--border-subtle);
+  background: var(--bg-card); color: var(--text-main); font-size: 0.9rem;
+  transition: border-color var(--transition), width var(--transition);
+>>>>>>> Stashed changes
+}
+.nav-search input::placeholder { color: var(--text-muted); }
+.nav-search input:focus { outline: none; border-color: var(--cyan); width: 260px; }
+.nav-search svg { position: absolute; left: 14px; width: 17px; height: 17px; color: var(--text-muted); pointer-events: none; }
+
+<<<<<<< Updated upstream
 .hero__actions { display: flex; flex-wrap: wrap; gap: 14px; }
 
 .hero__controls { position: absolute; z-index: 3; left: 0; right: 0; bottom: 48px; }
@@ -292,6 +344,40 @@ ul { list-style: none; }
 .icon-btn:disabled { opacity: 0.35; pointer-events: none; }
 
 /* 6. SECTION HEADINGS ==================================================== */
+=======
+.nav-toggle {
+  display: none; width: 44px; height: 44px; border-radius: var(--radius-sm);
+  align-items: center; justify-content: center; color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+}
+.nav-toggle svg { width: 22px; height: 22px; }
+.nav-toggle .icon-close { display: none; }
+.nav-toggle[aria-expanded="true"] .icon-open { display: none; }
+.nav-toggle[aria-expanded="true"] .icon-close { display: block; }
+
+/* Mobile drawer menu (shown under 960px) */
+.mobile-menu {
+  position: fixed; top: var(--nav-height); left: 0; right: 0; bottom: 0; z-index: 99;
+  padding: 24px 24px 40px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-subtle);
+  overflow-y: auto;
+  transform: translateY(-8px); opacity: 0; visibility: hidden;
+  transition: opacity var(--transition), transform var(--transition), visibility var(--transition);
+}
+.mobile-menu.is-open { transform: none; opacity: 1; visibility: visible; }
+.mobile-menu .nav-search input,
+.mobile-menu .nav-search input:focus { width: 100%; height: 48px; }
+.mobile-menu__links { display: flex; flex-direction: column; gap: 4px; margin: 20px 0; }
+.mobile-menu__links a {
+  display: block; padding: 14px 16px; border-radius: var(--radius-md);
+  font-family: var(--font-heading); font-weight: 500; font-size: 1.05rem; color: var(--text-secondary);
+}
+.mobile-menu__links a:hover { background: var(--bg-card); color: var(--text-main); }
+.mobile-menu__links a.is-active { background: var(--bg-card); color: var(--text-main); box-shadow: inset 3px 0 0 var(--cyan); }
+
+/* 5. SECTION HEADINGS ==================================================== */
+>>>>>>> Stashed changes
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
 .section-head__eyebrow { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--cyan); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
 .section-head__eyebrow::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--primary); }
@@ -299,7 +385,11 @@ ul { list-style: none; }
 .section-head p { margin-top: 6px; color: var(--text-secondary); }
 .section-head__actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 
+<<<<<<< Updated upstream
 /* 7. MOVIE CARDS ========================================================= */
+=======
+/* 6. MOVIE CARDS ========================================================= */
+>>>>>>> Stashed changes
 .movie-card {
   position: relative; display: flex; flex-direction: column;
   background: var(--bg-card);
@@ -328,6 +418,7 @@ ul { list-style: none; }
 .movie-card__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 10px; }
 .movie-card__actions .btn { flex: 1 1 auto; }
 
+<<<<<<< Updated upstream
 /* 8. HORIZONTAL MOVIE ROW ================================================ */
 .movie-row {
   display: grid; grid-auto-flow: column;
@@ -411,6 +502,9 @@ ul { list-style: none; }
 .promo__posters img:nth-child(3) { right: 6%; transform: translateY(-50%) rotate(8deg); }
 
 /* 12. PAGE HEADER ======================================================== */
+=======
+/* 7. PAGE HEADER ======================================================== */
+>>>>>>> Stashed changes
 .page-header { position: relative; padding: 72px 0 48px; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--border-subtle); }
 .page-header__bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; opacity: 0.22; }
 .page-header::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 15% 0%, rgba(40, 120, 255, 0.25), transparent 55%), linear-gradient(0deg, var(--bg-main) 0%, rgba(7, 20, 38, 0.6) 100%); }
@@ -419,7 +513,11 @@ ul { list-style: none; }
 .page-header h1 { font-size: clamp(2.2rem, 4.5vw, 3.4rem); font-weight: 700; letter-spacing: -0.02em; }
 .page-header p { margin-top: 10px; color: var(--text-secondary); font-size: 1.1rem; }
 
+<<<<<<< Updated upstream
 /* 13. TOOLBAR: SEARCH, FILTERS, SORTING ================================== */
+=======
+/* 8. TOOLBAR: SEARCH, FILTERS, SORTING ================================== */
+>>>>>>> Stashed changes
 .toolbar { display: flex; flex-direction: column; gap: 18px; padding: 22px; margin-bottom: 28px; border-radius: var(--radius-lg); background: var(--bg-secondary); border: 1px solid var(--border-subtle); }
 
 .toolbar__row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
@@ -464,9 +562,14 @@ ul { list-style: none; }
 .results-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; color: var(--text-secondary); font-size: 0.95rem; }
 .results-bar strong { color: var(--text-main); }
 
+<<<<<<< Updated upstream
 /* 14. MOVIE GRID & EMPTY STATE =========================================== */
 .movie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 24px; }
 .movie-grid--4 { grid-template-columns: repeat(4, 1fr); }
+=======
+/* 9. MOVIE GRID & EMPTY STATE =========================================== */
+.movie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 24px; }
+>>>>>>> Stashed changes
 
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 64px 24px; text-align: center; border-radius: var(--radius-lg); background: var(--bg-secondary); border: 1px dashed rgba(167, 183, 204, 0.25); }
 .empty-state[hidden] { display: none; }
@@ -475,6 +578,7 @@ ul { list-style: none; }
 .empty-state h3 { font-size: 1.3rem; }
 .empty-state p { color: var(--text-secondary); max-width: 420px; }
 
+<<<<<<< Updated upstream
 /* 15. FEATURED BANNER (Now Showing) ====================================== */
 .featured {
   position: relative; display: grid; grid-template-columns: 260px 1fr; gap: 40px; align-items: center;
@@ -493,6 +597,9 @@ ul { list-style: none; }
 
 
 /* 16. MOVIE DETAILS DIALOG =============================================== */
+=======
+/* 10. MOVIE DETAILS DIALOG =============================================== */
+>>>>>>> Stashed changes
 .movie-dialog {
   width: min(880px, calc(100% - 32px)); max-height: calc(100vh - 48px);
   margin: auto; padding: 0; border: 1px solid var(--border-subtle); border-radius: 20px;
@@ -515,7 +622,11 @@ ul { list-style: none; }
 .movie-dialog__info p { color: var(--text-secondary); margin: 14px 0 22px; }
 .movie-dialog__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
+<<<<<<< Updated upstream
 /* 17. FOOTER ============================================================= */
+=======
+/* 11. FOOTER ============================================================= */
+>>>>>>> Stashed changes
 .footer { margin-top: 32px; padding: 64px 0 28px; background: var(--bg-secondary); border-top: 1px solid var(--border-subtle); }
 .footer__grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.2fr; gap: 40px; padding-bottom: 40px; border-bottom: 1px solid var(--border-subtle); }
 .footer__brand p { margin: 16px 0 20px; color: var(--text-secondary); max-width: 320px; font-size: 0.95rem; }
@@ -533,6 +644,7 @@ ul { list-style: none; }
 .footer__bottom a { text-decoration: underline; text-underline-offset: 3px; }
 .footer__bottom a:hover { color: var(--cyan); }
 
+<<<<<<< Updated upstream
 /* 18. PLACEHOLDER PAGE =================================================== */
 .placeholder { display: grid; place-items: center; min-height: calc(100vh - var(--nav-height) - 260px); padding: 72px 0; }
 .placeholder__card { width: min(640px, 100%); padding: 40px; border-radius: 20px; background: var(--bg-secondary); border: 1px solid var(--border-subtle); text-align: center; box-shadow: var(--shadow-card); }
@@ -547,6 +659,9 @@ ul { list-style: none; }
 .notice svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--cyan); margin-top: 1px; }
 
 /* 19. ANIMATIONS ========================================================= */
+=======
+/* 12. ANIMATIONS ========================================================= */
+>>>>>>> Stashed changes
 @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes dialogIn { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
 
@@ -558,11 +673,18 @@ ul { list-style: none; }
   .reveal { opacity: 1; transform: none; }
 }
 
+<<<<<<< Updated upstream
 /* 20. RESPONSIVE BREAKPOINTS ============================================= */
 
 /* Large laptops */
 @media (max-width: 1200px) {
   .movie-row { grid-auto-columns: calc((100% - 4 * 20px) / 5); }
+=======
+/* 13. RESPONSIVE BREAKPOINTS ============================================= */
+
+/* Large laptops */
+@media (max-width: 1200px) {
+>>>>>>> Stashed changes
   .nav-search input { width: 180px; }
   .nav-search input:focus { width: 210px; }
 }
@@ -571,6 +693,7 @@ ul { list-style: none; }
 @media (max-width: 1024px) {
   .navbar .nav-links, .navbar .nav-search { display: none; }
   .nav-toggle { display: inline-flex; }
+<<<<<<< Updated upstream
   .movie-row { grid-auto-columns: calc((100% - 3 * 20px) / 4); }
   .movie-grid--4 { grid-template-columns: repeat(3, 1fr); }
   .movie-grid--4 > :nth-child(n + 4) { display: none; }
@@ -578,6 +701,9 @@ ul { list-style: none; }
   .footer__grid { grid-template-columns: 1fr 1fr; }
   .upcoming-card { grid-template-columns: 110px 1fr; gap: 16px; }
   .upcoming-card__desc { display: none; }
+=======
+  .footer__grid { grid-template-columns: 1fr 1fr; }
+>>>>>>> Stashed changes
 }
 
 /* Tablets portrait */
@@ -585,6 +711,7 @@ ul { list-style: none; }
   :root { --nav-height: 64px; }
   .container { padding: 0 20px; }
   .section { padding: 48px 0; }
+<<<<<<< Updated upstream
   .hero { height: auto; min-height: 680px; }
   .hero__content { padding: 120px 0 120px; justify-content: flex-end; }
   .hero__overlay { background: linear-gradient(0deg, rgba(7, 20, 38, 1) 0%, rgba(7, 20, 38, 0.85) 45%, rgba(7, 20, 38, 0.3) 100%); }
@@ -607,6 +734,11 @@ ul { list-style: none; }
   .section-head { flex-wrap: wrap; align-items: flex-start; }
   .toolbar { padding: 16px; }
   .toolbar__row--selects { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+=======
+  .movie-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px; }
+  .section-head { flex-wrap: wrap; align-items: flex-start; }
+  .toolbar { padding: 16px; }
+>>>>>>> Stashed changes
   .select-field select { width: 100%; min-width: 0; }
   .filter-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   .filter-chips::-webkit-scrollbar { display: none; }
@@ -622,6 +754,7 @@ ul { list-style: none; }
   .logo { font-size: 1.2rem; }
   .logo__icon { width: 34px; height: 34px; }
   .nav-actions .btn--login { display: none; }
+<<<<<<< Updated upstream
   .hero__actions .btn { flex: 1; }
   .movie-row { grid-auto-columns: 46%; }
   .movie-grid, .movie-grid--4 { grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -637,10 +770,21 @@ ul { list-style: none; }
   .footer__grid { grid-template-columns: 1fr; gap: 28px; }
   .section-head__actions .icon-btn { display: none; }
   .placeholder__card { padding: 28px 20px; }
+=======
+  .movie-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .movie-card__body { padding: 12px; }
+  .movie-card__title { font-size: 0.95rem; }
+  .movie-card__actions { flex-direction: column; }
+  .footer__grid { grid-template-columns: 1fr; gap: 28px; }
+>>>>>>> Stashed changes
 }
 
 /* Very small phones: single column grid */
 @media (max-width: 360px) {
+<<<<<<< Updated upstream
   .movie-grid, .movie-grid--4 { grid-template-columns: 1fr; }
   .movie-row { grid-auto-columns: 70%; }
+=======
+  .movie-grid { grid-template-columns: 1fr; }
+>>>>>>> Stashed changes
 }
