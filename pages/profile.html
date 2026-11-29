@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071426">
+  <title>My Profile — CineVerse</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/profile.css">
+</head>
+<body data-page="profile">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="../index.html" class="brand-logo" aria-label="CineVerse home">
+        <span class="brand-badge">CV</span>
+        <span>Cine<span class="logo__accent">Verse</span></span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../movies.html">Movies</a></li>
+          <li><a href="select-cinema.html">Book Tickets</a></li>
+          <li><a href="checkout.html">Checkout</a></li>
+          <li><a href="profile.html" class="is-active" aria-current="page">My Profile</a></li>
+          <li><a href="login.html">Login / Sign Up</a></li>
+        </ul>
+      </nav>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <nav aria-label="Mobile">
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../movies.html">Movies</a></li>
+        <li><a href="select-cinema.html">Book Tickets</a></li>
+        <li><a href="checkout.html">Checkout</a></li>
+        <li><a href="profile.html" class="is-active">My Profile</a></li>
+        <li><a href="login.html">Login / Sign Up</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <main id="main" class="profile-page">
+    <div class="container">
+      <!-- User Header Card -->
+      <section class="profile-header-card" aria-label="User summary">
+        <div id="profile-avatar" class="profile-avatar" aria-hidden="true">AK</div>
+        <div class="profile-info">
+          <h1 id="profile-name">Ayesha Khan</h1>
+          <p id="profile-email" class="profile-email">@ayesha.k • ayesha@cineverse.example</p>
+          <div class="profile-stats">
+            <div class="stat-item">
+              <span id="stat-bookings" class="stat-value">0</span>
+              <span class="stat-label">Bookings</span>
+            </div>
+            <div class="stat-item">
+              <span id="stat-watchlist" class="stat-value">3</span>
+              <span class="stat-label">Watchlist</span>
+            </div>
+          </div>
+        </div>
+        <div class="profile-actions">
+          <button id="btn-edit-profile" type="button" class="btn btn--secondary btn--sm">Edit Profile</button>
+          <button id="btn-logout" type="button" class="btn btn--ghost btn--sm">Logout / Switch User</button>
+        </div>
+      </section>
+
+      <!-- Section Tabs -->
+      <div class="section-tabs" role="tablist" aria-label="Profile sections">
+        <button type="button" class="section-tab-btn is-active" data-tab="info" role="tab" aria-selected="true">
+          My Info
+        </button>
+        <button type="button" class="section-tab-btn" data-tab="watchlist" role="tab" aria-selected="false">
+          Watchlist <span id="tab-count-watchlist" class="tab-count">3</span>
+        </button>
+        <button type="button" class="section-tab-btn" data-tab="bookings" role="tab" aria-selected="false">
+          Booking History <span id="tab-count-bookings" class="tab-count">0</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: My Info -->
+      <section data-section="info" class="is-active" aria-label="Account information">
+        <div class="info-card">
+          <h2>Account Details</h2>
+          <div class="info-grid">
+            <div>
+              <span class="info-label">Full Name</span>
+              <span id="info-name" class="info-value">Ayesha Khan</span>
+            </div>
+            <div>
+              <span class="info-label">Username</span>
+              <span id="info-handle" class="info-value">@ayesha.k</span>
+            </div>
+            <div>
+              <span class="info-label">Email Address</span>
+              <span id="info-email" class="info-value">ayesha@cineverse.example</span>
+            </div>
+            <div>
+              <span class="info-label">Member Since</span>
+              <span id="info-since" class="info-value">Nov 2026</span>
+            </div>
+            <div>
+              <span class="info-label">Membership Tier</span>
+              <span id="info-tier" class="member-badge">CineVerse Gold</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Watchlist -->
+      <section data-section="watchlist" aria-label="Saved watchlist">
+        <div class="section-header">
+          <h2>My Watchlist</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn-add-sample-watchlist" type="button" class="btn btn--secondary btn--sm">+ Add Sample Movie</button>
+            <button id="btn-clear-watchlist" type="button" class="btn btn--ghost btn--sm">Clear All</button>
+          </div>
+        </div>
+
+        <div id="watchlist-grid" class="watchlist-grid"></div>
+
+        <div id="watchlist-empty" class="empty-state" style="display:none;">
+          <h3>Your Watchlist is Empty</h3>
+          <p>Save upcoming releases or add a sample movie to keep track of what you want to watch next.</p>
+          <a href="../movies.html" class="btn btn--primary btn--sm">Browse Movies</a>
+        </div>
+      </section>
+
+      <!-- Tab 3: Booking History -->
+      <section data-section="bookings" aria-label="Booking history">
+        <div class="section-header">
+          <h2>Booking History</h2>
+          <a href="select-cinema.html" class="btn btn--primary btn--sm">Book New Ticket</a>
+        </div>
+
+        <div id="bookings-list" class="bookings-list"></div>
+
+        <div id="bookings-empty" class="empty-state" style="display:none;">
+          <h3>No Bookings Yet</h3>
+          <p>Once you complete a ticket checkout, your confirmed bookings and references will appear here.</p>
+          <a href="checkout.html" class="btn btn--primary btn--sm">Try Checkout Flow</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Edit Profile Modal -->
+  <div id="edit-modal" class="edit-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="edit-modal-box">
+      <button id="close-edit-modal" class="modal-close-btn" type="button" aria-label="Close modal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+      <h3 id="edit-modal-title">Edit Profile</h3>
+      <div id="edit-alert" class="form-alert" role="alert"></div>
+      <form id="edit-profile-form" novalidate>
+        <div class="form-group">
+          <label for="edit-name">Full Name</label>
+          <input id="edit-name" type="text" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-handle">Username <span class="optional">(optional)</span></label>
+          <input id="edit-handle" type="text">
+        </div>
+        <div class="form-group">
+          <label for="edit-email">Email Address</label>
+          <input id="edit-email" type="email" required>
+        </div>
+        <div class="modal-btn-row">
+          <button id="cancel-edit-modal" type="button" class="btn btn--secondary">Cancel</button>
+          <button type="submit" class="btn btn--primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="profile-toast" class="profile-toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 CineVerse. University project — user accounts &amp; history.</p>
+      <p><a href="../index.html" style="color:var(--cyan);text-decoration:none;">Return to Home</a></p>
+    </div>
+  </footer>
+
+  <script src="../js/profile.js"></script>
+</body>
+</html>
