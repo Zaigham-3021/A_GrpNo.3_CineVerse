@@ -1,0 +1,141 @@
+/* ==========================================================================
+   CineVerse – select-cinema.css
+   Page-specific styles for the Cinema Selection page (pages/select-cinema.html).
+   ========================================================================== */
+
+/* --- Site header (booking pages use a simpler header class) --- */
+.site-header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+}
+.site-header .container.navbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; height: var(--nav-height);
+}
+
+.brand-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-heading); font-weight: 700; font-size: 1.3rem;
+  color: var(--text-main); text-decoration: none;
+}
+.brand-badge {
+  display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 8px; background: var(--gradient-primary);
+  font-size: 0.85rem; font-weight: 700; color: #fff;
+}
+.brand-highlight { color: var(--cyan); }
+
+.hamburger-btn {
+  display: none; flex-direction: column; gap: 5px; padding: 6px;
+  background: none; border: none; cursor: pointer;
+}
+.hamburger-line { display: block; width: 24px; height: 2px; background: var(--text-main); border-radius: 2px; transition: transform var(--transition), opacity var(--transition); }
+
+.site-header .nav-links { display: flex; gap: 8px; list-style: none; }
+.nav-link {
+  padding: 8px 14px; border-radius: var(--radius-sm);
+  color: var(--text-secondary); font-weight: 500; font-size: 0.95rem;
+  transition: color var(--transition), background var(--transition);
+}
+.nav-link:hover { color: var(--text-main); background: var(--bg-card); }
+.nav-link.active { color: var(--cyan); background: var(--bg-card); }
+
+.main-content { padding: 40px 0 80px; }
+
+/* Booking progress stepper */
+.booking-steps {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 36px; flex-wrap: wrap;
+}
+.step-item {
+  display: flex; align-items: center; gap: 8px;
+  color: var(--text-muted); font-size: 0.9rem; font-weight: 500;
+}
+.step-item.active { color: var(--primary); }
+.step-item.completed { color: var(--cyan); }
+.step-number {
+  display: grid; place-items: center; width: 28px; height: 28px;
+  border-radius: 50%; background: var(--bg-elevated); font-size: 0.82rem; font-weight: 700;
+}
+.step-item.active .step-number { background: var(--primary); color: #fff; }
+.step-item.completed .step-number { background: var(--cyan); color: var(--bg-main); }
+.step-divider { color: var(--text-muted); font-size: 0.85rem; }
+
+/* Page hero */
+.page-hero {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 20px; flex-wrap: wrap; margin-bottom: 32px;
+}
+.hero-text h1 { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 700; margin-bottom: 8px; }
+.hero-text p { color: var(--text-secondary); }
+.landing-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* City filter */
+.city-filter-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.city-filter-bar label { color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; }
+.city-filter-bar select {
+  height: 44px; min-width: 160px; padding: 0 36px 0 14px;
+  border-radius: var(--radius-md); border: 1px solid var(--border-subtle);
+  background: var(--bg-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A7B7CC' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px;
+  appearance: none; cursor: pointer; color: var(--text-main);
+  transition: border-color var(--transition);
+}
+.city-filter-bar select:focus { outline: none; border-color: var(--cyan); }
+
+/* Cinema cards grid */
+.cinema-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;
+}
+.cinema-card {
+  background: var(--bg-card); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg); overflow: hidden;
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  cursor: pointer;
+}
+.cinema-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-card); border-color: rgba(0, 194, 209, 0.35); }
+.cinema-card.selected { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(40, 120, 255, 0.4); }
+
+.cinema-card__image {
+  width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+  background: var(--bg-elevated);
+}
+.cinema-card__body { padding: 18px; }
+.cinema-card__name { font-family: var(--font-heading); font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; }
+.cinema-card__meta { color: var(--text-secondary); font-size: 0.88rem; display: flex; flex-direction: column; gap: 4px; }
+.cinema-card__actions { padding: 0 18px 18px; }
+
+/* City label badge */
+.city-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: rgba(40, 120, 255, 0.15); color: var(--primary); font-size: 0.78rem; font-weight: 600; margin-bottom: 10px; }
+
+/* Empty / no results state */
+.no-results {
+  grid-column: 1 / -1; text-align: center; padding: 60px 20px;
+  color: var(--text-secondary);
+}
+.no-results h3 { font-size: 1.3rem; margin-bottom: 8px; color: var(--text-main); }
+
+/* Site footer */
+.site-footer { background: var(--bg-secondary); border-top: 1px solid var(--border-subtle); padding: 24px 0; }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--text-muted); font-size: 0.85rem; }
+
+/* Shared button overrides for booking page btn classes */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: var(--radius-md); border: 1px solid transparent; font-family: var(--font-heading); font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: background var(--transition), border-color var(--transition), color var(--transition), transform var(--transition); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--gradient-primary); color: #fff; box-shadow: 0 6px 18px rgba(40, 120, 255, 0.3); }
+.btn-primary:hover { background: linear-gradient(135deg, #3A86FF 0%, var(--cyan) 140%); }
+.btn-secondary { background: rgba(28, 53, 87, 0.7); border-color: rgba(167, 183, 204, 0.25); color: var(--text-main); backdrop-filter: blur(6px); }
+.btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hamburger-btn { display: flex; }
+  .site-header .nav-links { display: none; }
+  .cinema-grid { grid-template-columns: 1fr; }
+  .page-hero { flex-direction: column; }
+}
