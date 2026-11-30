@@ -8,6 +8,7 @@ University cinema ticket-booking website built with HTML5, CSS3 and Vanilla Java
 - `index.html`: homepage (hero carousel, Trending, Now Showing, Coming Soon, Browse by Genre, promo banner)
 - `movies.html`: full catalogue with search, genre/rating/year filters, sorting, and an empty state
 - `now-showing.html`: featured film and films in cinemas, with search, genre filter, sorting, and Book Tickets
+- `coming-soon.html`: upcoming releases with details, trailers and a Book Tickets button (styles in `css/coming-soon.css`, logic in `js/coming-soon.js`)
 - `placeholder.html`: placeholder for booking, login and footer pages (no booking is made)
 
 ## Structure
