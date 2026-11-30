@@ -207,7 +207,7 @@
     pageIndex: 0,
     selectedMovie: catalog[0] || FALLBACK_MOVIES[0],
     trailer: {
-      mode: "idle", // "idle" | "youtube" | "video" | "preview"
+      mode: "idle", // "idle" | "youtube" | "video" | "canvas-reel" | "preview"
       playing: false,
       muted: false,
       elapsed: 0,
@@ -216,6 +216,9 @@
       watchdogId: null,
       ytPlayer: null,
       ytReady: false,
+      canvasStream: null,
+      canvasRafId: null,
+      canvasDrawFn: null,
       audioCtx: null,
       loadToken: 0
     }
@@ -269,6 +272,7 @@
     trailerRetryBtn: document.getElementById("trailer-retry-btn"),
     trailerFallbackBtn: document.getElementById("trailer-fallback-btn"),
     trailerErrorYt: document.getElementById("trailer-error-yt"),
+    trailerErrorDismiss: document.getElementById("trailer-error-dismiss"),
     trailerCenterPlay: document.getElementById("trailer-center-play"),
     trailerToggleBtn: document.getElementById("trailer-toggle-btn"),
     trailerProgress: document.getElementById("trailer-progress"),
@@ -529,7 +533,22 @@
 
   function hideTrailerError() {
     el.trailerError.hidden = true;
-    el.trailerPlayer.classList.remove("has-error");
+    el.trailerPlayer.classList.remove("has-error", "is-fallback-active");
+  }
+
+  function stopCanvasStream() {
+    if (state.trailer.canvasRafId) {
+      cancelAnimationFrame(state.trailer.canvasRafId);
+      state.trailer.canvasRafId = null;
+    }
+    state.trailer.canvasDrawFn = null;
+    if (state.trailer.canvasStream) {
+      state.trailer.canvasStream.getTracks().forEach((track) => track.stop());
+      state.trailer.canvasStream = null;
+    }
+    if (el.trailerVideo.srcObject) {
+      el.trailerVideo.srcObject = null;
+    }
   }
 
   function destroyYouTubePlayer() {
@@ -548,6 +567,7 @@
   }
 
   function destroyNativeVideo() {
+    stopCanvasStream();
     el.trailerVideo.pause();
     el.trailerVideo.removeAttribute("src");
     el.trailerVideo.load();
@@ -555,7 +575,7 @@
     el.trailerPlayer.classList.remove("has-native-video");
   }
 
-  function showTrailerError(title, message) {
+  function showTrailerError(title, message, autoPlayFallback = true) {
     state.trailer.loadToken += 1;
     stopProgressTimer();
     stopWatchdog();
@@ -572,6 +592,13 @@
     el.trailerErrorMessage.textContent = message || "We could not play this trailer video.";
     el.trailerErrorYt.href = getYoutubeWatchUrl(state.selectedMovie);
     el.trailerError.hidden = false;
+
+    if (autoPlayFallback) {
+      el.trailerPlayer.classList.add("is-fallback-active");
+      playTrailerReel(true);
+    } else {
+      el.trailerPlayer.classList.remove("is-fallback-active");
+    }
   }
 
   function renderTrailerMeta(movie) {
@@ -751,6 +778,16 @@
               state.trailer.ytReady = true;
               setTrailerLoading(false);
 
+              try {
+                const iframe = event.target.getIframe && event.target.getIframe();
+                if (iframe) {
+                  iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+                  iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+                }
+              } catch {
+                /* Ignore if iframe attributes cannot be adjusted */
+              }
+
               const dur = event.target.getDuration();
               if (Number.isFinite(dur) && dur > 0) {
                 state.trailer.duration = dur;
@@ -842,9 +879,229 @@
     }
   }
 
-  function playVisualPreview() {
+  function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+    const words = String(text || "").split(/\s+/);
+    let line = "";
+    let lineCount = 0;
+
+    for (let i = 0; i < words.length; i += 1) {
+      const testLine = line ? `${line} ${words[i]}` : words[i];
+      if (ctx.measureText(testLine).width > maxWidth && line) {
+        ctx.fillText(line, x, y + lineCount * lineHeight);
+        line = words[i];
+        lineCount += 1;
+        if (lineCount >= maxLines) return;
+      } else {
+        line = testLine;
+      }
+    }
+    if (line && lineCount < maxLines) {
+      ctx.fillText(line, x, y + lineCount * lineHeight);
+    }
+  }
+
+  function renderCanvasReelFrame(ctx, w, h, movie, elapsed, duration, backdropImg, posterImg) {
+    const progress = Math.min(1, Math.max(0, elapsed / duration));
+    const sceneIdx = Math.min(3, Math.floor(progress * 4));
+
+    ctx.fillStyle = "#040B16";
+    ctx.fillRect(0, 0, w, h);
+
+    if (backdropImg && backdropImg.complete && backdropImg.naturalWidth > 0) {
+      const zoom = 1.04 + progress * 0.14;
+      const panX = (progress - 0.5) * -36;
+      const panY = Math.sin(progress * Math.PI) * -12;
+      const imgAspect = backdropImg.naturalWidth / backdropImg.naturalHeight;
+      const boxAspect = w / h;
+      let drawW = w * zoom;
+      let drawH = h * zoom;
+      if (imgAspect > boxAspect) {
+        drawW = drawH * imgAspect;
+      } else {
+        drawH = drawW / imgAspect;
+      }
+      ctx.save();
+      ctx.globalAlpha = sceneIdx === 2 ? 0.36 : 0.62;
+      ctx.drawImage(backdropImg, (w - drawW) / 2 + panX, (h - drawH) / 2 + panY, drawW, drawH);
+      ctx.restore();
+    }
+
+    const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 40, w * 0.5, h * 0.5, w * 0.65);
+    grad.addColorStop(0, "rgba(7, 20, 38, 0.2)");
+    grad.addColorStop(1, "rgba(4, 11, 22, 0.92)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    /* Subtle CineVerse cyan/blue sweep */
+    const sweepX = ((elapsed % 5) / 5) * (w + 360) - 180;
+    const sweepGrad = ctx.createLinearGradient(sweepX - 140, 0, sweepX + 140, h);
+    sweepGrad.addColorStop(0, "rgba(40, 120, 255, 0)");
+    sweepGrad.addColorStop(0.5, "rgba(0, 194, 209, 0.14)");
+    sweepGrad.addColorStop(1, "rgba(40, 120, 255, 0)");
+    ctx.fillStyle = sweepGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    /* Cinematic letterbox bars */
+    const barH = 38;
+    ctx.fillStyle = "rgba(4, 11, 22, 0.95)";
+    ctx.fillRect(0, 0, w, barH);
+    ctx.fillRect(0, h - barH, w, barH);
+
+    /* Content per scene */
+    const scenes = getTrailerScenes(movie);
+    const activeScene = scenes[sceneIdx];
+
+    if ((sceneIdx === 0 || sceneIdx === 3) && posterImg && posterImg.complete && posterImg.naturalWidth > 0) {
+      const pw = 148;
+      const ph = 222;
+      const px = 110;
+      const py = (h - ph) / 2;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 194, 209, 0.45)";
+      ctx.shadowBlur = 24;
+      ctx.drawImage(posterImg, px, py, pw, ph);
+      ctx.strokeStyle = "#00C2D1";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(px, py, pw, ph);
+      ctx.restore();
+
+      const tx = px + pw + 38;
+      ctx.fillStyle = "#00C2D1";
+      ctx.font = "700 14px Poppins, Inter, sans-serif";
+      ctx.fillText(activeScene.badge, tx, py + 44);
+
+      ctx.fillStyle = "#F0F6FF";
+      ctx.font = "700 34px Poppins, Inter, sans-serif";
+      drawWrappedText(ctx, movie.title, tx, py + 92, w - tx - 70, 42, 2);
+
+      ctx.fillStyle = "#A7B7CC";
+      ctx.font = "500 18px Inter, sans-serif";
+      ctx.fillText(
+        `${movie.genres.slice(0, 2).join(" • ")}   |   ★ ${movie.displayRating.toFixed(1)}/10`,
+        tx,
+        py + 166
+      );
+
+      ctx.fillStyle = "#FFC531";
+      ctx.font = "600 16px Poppins, sans-serif";
+      ctx.fillText(
+        sceneIdx === 0 ? `Release: ${formatReleaseDate(movie.releaseDate)}` : "Book Tickets on CineVerse",
+        tx,
+        py + 202
+      );
+    } else {
+      ctx.fillStyle = "#00C2D1";
+      ctx.font = "700 15px Poppins, Inter, sans-serif";
+      ctx.fillText(activeScene.badge, 84, h * 0.42);
+
+      ctx.fillStyle = "#F0F6FF";
+      ctx.font = sceneIdx === 2 ? "600 26px Poppins, Inter, sans-serif" : "700 40px Poppins, Inter, sans-serif";
+      drawWrappedText(ctx, activeScene.text, 84, h * 0.52, w - 168, sceneIdx === 2 ? 36 : 48, 4);
+    }
+
+    /* Bottom reel label above control bar */
+    ctx.fillStyle = "rgba(167, 183, 204, 0.72)";
+    ctx.font = "600 12px Inter, sans-serif";
+    ctx.fillText("CINEVERSE TRAILER REEL", 84, h - barH - 22);
+  }
+
+  function startCanvasVideoReel(movie, keepErrorBanner = false) {
     const token = ++state.trailer.loadToken;
-    hideTrailerError();
+    if (!keepErrorBanner) {
+      hideTrailerError();
+    }
+    stopWatchdog();
+    setTrailerLoading(false);
+    destroyYouTubePlayer();
+    destroyNativeVideo();
+    stopProgressTimer();
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 960;
+    canvas.height = 540;
+    const ctx = canvas.getContext("2d");
+
+    const backdropImg = new Image();
+    backdropImg.src = movie.backdrop || movie.poster;
+    const posterImg = new Image();
+    posterImg.src = movie.poster;
+
+    let stream = null;
+    try {
+      stream = canvas.captureStream(30);
+    } catch {
+      return false;
+    }
+
+    if (!ctx || !stream) return false;
+
+    state.trailer.mode = "canvas-reel";
+    state.trailer.duration = PREVIEW_DURATION;
+    if (state.trailer.elapsed >= PREVIEW_DURATION) {
+      state.trailer.elapsed = 0;
+    }
+    state.trailer.canvasStream = stream;
+    state.trailer.playing = true;
+
+    const drawCurrent = () => {
+      renderCanvasReelFrame(
+        ctx,
+        canvas.width,
+        canvas.height,
+        movie,
+        state.trailer.elapsed,
+        PREVIEW_DURATION,
+        backdropImg,
+        posterImg
+      );
+    };
+    state.trailer.canvasDrawFn = drawCurrent;
+    drawCurrent();
+
+    el.trailerVideo.muted = true;
+    el.trailerVideo.srcObject = stream;
+    el.trailerVideo.hidden = false;
+    el.trailerPlayer.classList.add("has-native-video", "is-playing");
+    playAmbientCue();
+    updateTrailerUI();
+
+    el.trailerVideo.play().catch(() => {
+      if (token !== state.trailer.loadToken) return;
+      playVisualPreview(keepErrorBanner);
+    });
+
+    let lastTimestamp = performance.now();
+    function tick(now) {
+      if (token !== state.trailer.loadToken || state.trailer.mode !== "canvas-reel" || !state.trailer.playing) {
+        return;
+      }
+      const dt = Math.min(0.1, (now - lastTimestamp) / 1000);
+      lastTimestamp = now;
+      state.trailer.elapsed += dt;
+
+      if (state.trailer.elapsed >= PREVIEW_DURATION) {
+        state.trailer.elapsed = PREVIEW_DURATION;
+        drawCurrent();
+        updateTrailerUI();
+        pauseTrailer();
+        return;
+      }
+
+      drawCurrent();
+      updateTrailerUI();
+      state.trailer.canvasRafId = requestAnimationFrame(tick);
+    }
+
+    state.trailer.canvasRafId = requestAnimationFrame(tick);
+    return true;
+  }
+
+  function playVisualPreview(keepErrorBanner = false) {
+    const token = ++state.trailer.loadToken;
+    if (!keepErrorBanner) {
+      hideTrailerError();
+    }
     stopWatchdog();
     setTrailerLoading(false);
     destroyYouTubePlayer();
@@ -877,6 +1134,19 @@
     }, 250);
   }
 
+  function playTrailerReel(keepErrorBanner = false) {
+    const canCapture = (
+      typeof HTMLCanvasElement !== "undefined" &&
+      typeof HTMLCanvasElement.prototype.captureStream === "function" &&
+      window.location.protocol !== "file:"
+    );
+
+    if (canCapture && startCanvasVideoReel(state.selectedMovie, keepErrorBanner)) {
+      return;
+    }
+    playVisualPreview(keepErrorBanner);
+  }
+
   function playTrailer(forceAttempt = false) {
     if (state.trailer.playing) return;
     const movie = state.selectedMovie;
@@ -897,8 +1167,13 @@
       return;
     }
 
+    if (state.trailer.mode === "canvas-reel") {
+      playTrailerReel(el.trailerPlayer.classList.contains("is-fallback-active"));
+      return;
+    }
+
     if (state.trailer.mode === "preview") {
-      playVisualPreview();
+      playVisualPreview(el.trailerPlayer.classList.contains("is-fallback-active"));
       return;
     }
 
@@ -927,6 +1202,12 @@
       }
     } else if (state.trailer.mode === "video") {
       el.trailerVideo.pause();
+    } else if (state.trailer.mode === "canvas-reel") {
+      if (state.trailer.canvasRafId) {
+        cancelAnimationFrame(state.trailer.canvasRafId);
+        state.trailer.canvasRafId = null;
+      }
+      el.trailerVideo.pause();
     }
   }
 
@@ -948,7 +1229,7 @@
   }
 
   function toggleTrailerPlayback() {
-    if (!el.trailerError.hidden) return;
+    if (!el.trailerError.hidden && !el.trailerPlayer.classList.contains("is-fallback-active")) return;
     if (state.trailer.playing) {
       pauseTrailer();
     } else {
@@ -969,6 +1250,8 @@
       }
     } else if (state.trailer.mode === "video") {
       el.trailerVideo.currentTime = clamped;
+    } else if (state.trailer.mode === "canvas-reel" && typeof state.trailer.canvasDrawFn === "function") {
+      state.trailer.canvasDrawFn();
     }
 
     updateTrailerUI();
@@ -1128,6 +1411,7 @@
     el.trailerCenterPlay.addEventListener("click", toggleTrailerPlayback);
     el.trailerToggleBtn.addEventListener("click", toggleTrailerPlayback);
     el.trailerStage.addEventListener("click", toggleTrailerPlayback);
+    el.trailerVideo.addEventListener("click", toggleTrailerPlayback);
 
     el.trailerPlayer.addEventListener("keydown", (e) => {
       if (e.target !== el.trailerPlayer) return;
@@ -1143,12 +1427,16 @@
     });
 
     el.trailerFallbackBtn.addEventListener("click", () => {
-      playVisualPreview();
+      playTrailerReel(false);
+    });
+
+    el.trailerErrorDismiss.addEventListener("click", () => {
+      hideTrailerError();
     });
 
     el.trailerProgress.addEventListener("click", (e) => seekTrailer(e.clientX));
     el.trailerProgress.addEventListener("keydown", (e) => {
-      const step = state.trailer.mode === "preview" ? 2 : 5;
+      const step = (state.trailer.mode === "preview" || state.trailer.mode === "canvas-reel") ? 2 : 5;
       if (e.key === "ArrowRight") {
         seekToSeconds(state.trailer.elapsed + step);
       } else if (e.key === "ArrowLeft") {

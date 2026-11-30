@@ -1189,6 +1189,13 @@ ul {
   height: 28px;
 }
 
+.trailer-error__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
 .trailer-error__title {
   font-size: clamp(1.1rem, 2.2vw, 1.45rem);
   font-weight: 700;
@@ -1205,6 +1212,7 @@ ul {
 .trailer-error__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
   gap: 10px;
   margin-top: 6px;
@@ -1214,6 +1222,89 @@ ul {
   min-height: 38px;
   padding: 0 16px;
   font-size: 0.84rem;
+}
+
+.trailer-error__dismiss {
+  display: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.trailer-error__dismiss:hover {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.trailer-error__dismiss svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Compact top banner mode when fallback trailer video plays after YouTube denies embed permission */
+.trailer-player.is-fallback-active .trailer-error {
+  inset: 12px 12px auto 12px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  text-align: left;
+  border-radius: var(--radius-md);
+  background: rgba(7, 20, 38, 0.9);
+  border: 1px solid rgba(255, 107, 122, 0.48);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+.trailer-player.is-fallback-active .trailer-error__icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.trailer-player.is-fallback-active .trailer-error__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.trailer-player.is-fallback-active .trailer-error__body {
+  flex: 1;
+  gap: 2px;
+}
+
+.trailer-player.is-fallback-active .trailer-error__title {
+  font-size: 0.88rem;
+}
+
+.trailer-player.is-fallback-active .trailer-error__message {
+  font-size: 0.78rem;
+  max-width: none;
+  line-height: 1.35;
+}
+
+.trailer-player.is-fallback-active .trailer-error__actions {
+  margin-top: 0;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.trailer-player.is-fallback-active .trailer-error__actions .pill-btn {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 0.76rem;
+}
+
+.trailer-player.is-fallback-active #trailer-fallback-btn {
+  display: none;
+}
+
+.trailer-player.is-fallback-active .trailer-error__dismiss {
+  display: grid;
 }
 
 .trailer-reel-badge {
@@ -1256,7 +1347,7 @@ ul {
   transition: transform var(--transition), background var(--transition), opacity var(--transition);
 }
 
-.trailer-player.has-error .trailer-center-play,
+.trailer-player.has-error:not(.is-fallback-active) .trailer-center-play,
 .trailer-player.is-loading .trailer-center-play {
   opacity: 0;
   pointer-events: none;
@@ -1748,6 +1839,21 @@ ul {
     min-height: 32px;
     padding: 0 12px;
     font-size: 0.76rem;
+  }
+
+  .trailer-player.is-fallback-active .trailer-error {
+    inset: 8px 8px auto 8px;
+    padding: 8px 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .trailer-player.is-fallback-active .trailer-error__icon {
+    display: none;
+  }
+
+  .trailer-player.is-fallback-active .trailer-error__message {
+    display: none;
   }
 
   .trailer-controls {

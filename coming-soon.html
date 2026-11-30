@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="CineVerse Coming Soon — explore upcoming releases, view movie details, and watch official trailers.">
   <meta name="theme-color" content="#071426">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Coming Soon | CineVerse</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -313,7 +314,7 @@
             </div>
           </div>
 
-          <!-- Suitable Error Overlay when video is unplayable -->
+          <!-- Suitable Error Overlay / Banner when YouTube or source video cannot play -->
           <div class="trailer-error" id="trailer-error" role="alert" hidden>
             <span class="trailer-error__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -322,16 +323,23 @@
                 <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
             </span>
-            <h3 class="trailer-error__title" id="trailer-error-title">Trailer Video Unplayable</h3>
-            <p class="trailer-error__message" id="trailer-error-message">
-              We could not play this trailer video. The video source may be unavailable, unsupported, or blocked offline.
-            </p>
+            <div class="trailer-error__body">
+              <h3 class="trailer-error__title" id="trailer-error-title">Trailer Video Unplayable</h3>
+              <p class="trailer-error__message" id="trailer-error-message">
+                We could not play this trailer video. The video source may be unavailable, unsupported, or blocked offline.
+              </p>
+            </div>
             <div class="trailer-error__actions">
               <button type="button" id="trailer-retry-btn" class="pill-btn pill-btn--trailer">Retry</button>
-              <button type="button" id="trailer-fallback-btn" class="pill-btn">Play Visual Preview</button>
+              <button type="button" id="trailer-fallback-btn" class="pill-btn">Play Trailer Reel</button>
               <a id="trailer-error-yt" class="pill-btn pill-btn--book" href="https://www.youtube.com/" target="_blank" rel="noopener">
                 Watch on YouTube &#8599;
               </a>
+              <button type="button" id="trailer-error-dismiss" class="trailer-error__dismiss" aria-label="Dismiss error banner" title="Dismiss">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
             </div>
           </div>
 
