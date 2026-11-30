@@ -297,7 +297,7 @@
     } catch {
       loggedIn = false;
     }
-    const target = loggedIn ? "profile.html" : "login.html";
+    const target = loggedIn ? "pages/profile.html" : "pages/login.html";
     if (el.profileLink) el.profileLink.href = target;
     if (el.mobileProfileLink) {
       el.mobileProfileLink.href = target;
@@ -406,7 +406,7 @@
     el.detailsDuration.textContent = formatDuration(movie.runtime);
     el.detailsRelease.textContent = formatReleaseDate(movie.releaseDate);
     el.detailsOverview.textContent = movie.overview;
-    el.bookTicketsBtn.href = `select-cinema.html?movie=${encodeURIComponent(movie.id)}`;
+    el.bookTicketsBtn.href = `pages/select-cinema.html?movie=${encodeURIComponent(movie.id)}`;
   }
 
   /* ---------- YouTube IFrame API Loader ---------- */
