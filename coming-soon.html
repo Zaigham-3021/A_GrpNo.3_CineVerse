@@ -258,7 +258,7 @@
         </header>
 
         <div class="trailer-player" id="trailer-player" tabindex="0" aria-label="Trailer video player">
-          <!-- Real HTML5 Video Element (used for MP4/WebM sources and Canvas video stream) -->
+          <!-- Real HTML5 Video Element (used for direct MP4/WebM sources if provided) -->
           <video
             id="trailer-video"
             class="trailer-video"
@@ -267,7 +267,16 @@
             hidden
           ></video>
 
-          <!-- Animated Multi-Scene Visual Stage (fallback / backdrop layer) -->
+          <!-- YouTube IFrame Player Container (used for official YouTube trailer embeds) -->
+          <div id="trailer-yt-container" class="trailer-yt-container" hidden></div>
+
+          <!-- Loading Indicator while trailer initializes -->
+          <div id="trailer-loading" class="trailer-loading" role="status" aria-live="polite" hidden>
+            <span class="trailer-spinner" aria-hidden="true"></span>
+            <span>Loading official trailer...</span>
+          </div>
+
+          <!-- Animated Multi-Scene Visual Stage (idle poster stage & visual preview fallback) -->
           <div class="trailer-stage" id="trailer-stage">
             <img id="trailer-backdrop" class="trailer-backdrop" src="assets/backdrops/dune-part-three.jpg" alt="">
             <div class="trailer-light-sweep" aria-hidden="true"></div>
@@ -371,7 +380,7 @@
               href="https://www.youtube.com/"
               target="_blank"
               rel="noopener"
-              title="Search official trailer on YouTube"
+              title="Watch official trailer on YouTube"
             >
               YouTube &#8599;
             </a>

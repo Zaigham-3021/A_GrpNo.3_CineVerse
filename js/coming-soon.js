@@ -2,12 +2,13 @@
    CineVerse — Coming Soon, Movie Details & Trailer Interactivity
    --------------------------------------------------------------------------
    Manages:
-   1. Upcoming movies dataset (merged with js/movie-data.js)
+   1. Upcoming movies dataset (merged with js/movie-data.js) & YouTube trailer map
    2. 4-card Coming Soon carousel + live search filtering
    3. Desktop 3-view navigation (coming-soon -> details -> trailer) + URL hash
    4. Mobile Vertical layout synchronization
-   5. Custom interactive HTML5/Canvas-style Trailer Player with Web Audio cue
-   6. Booking state persistence in localStorage before navigating to booking
+   5. Official YouTube IFrame Player + HTML5 <video> + Visual Preview fallback
+   6. Comprehensive unplayable-video error detection & recovery UI
+   7. Booking state persistence in localStorage before navigating to booking
    ========================================================================== */
 
 (function () {
@@ -16,9 +17,11 @@
   const BOOKING_STORAGE_KEY = "cineverse_booking_state";
   const SELECTED_MOVIE_KEY = "cineverse_selected_movie";
   const CURRENT_USER_KEY = "cineverse_current_user";
-  const TRAILER_DURATION = 24; // seconds for built-in interactive trailer reel
+  const PREVIEW_DURATION = 24; // seconds for visual preview fallback
+  const YOUTUBE_API_TIMEOUT_MS = 8000;
+  const YOUTUBE_PLAYER_TIMEOUT_MS = 9000;
 
-  /* Anticipated ratings & tagline beats for Coming Soon titles */
+  /* Coming Soon display order */
   const COMING_SOON_IDS = [
     "dune-part-three",
     "avatar-fire-and-ash",
@@ -29,6 +32,42 @@
     "the-angry-birds-movie-3",
     "the-gallerist"
   ];
+
+  /* Official YouTube trailers mapped to each Coming Soon title */
+  const TRAILER_VIDEOS = {
+    "avengers-doomsday": {
+      youtubeId: "Wb8Tq_HD4E8",
+      youtubeUrl: "https://www.youtube.com/watch?v=Wb8Tq_HD4E8"
+    },
+    "dune-part-three": {
+      youtubeId: "uJqaGLmZpGo",
+      youtubeUrl: "https://www.youtube.com/watch?v=uJqaGLmZpGo"
+    },
+    "the-angry-birds-movie-3": {
+      youtubeId: "a9DB_aUMzME",
+      youtubeUrl: "https://www.youtube.com/watch?v=a9DB_aUMzME"
+    },
+    "project-hail-mary": {
+      youtubeId: "zhApeaHMvfs",
+      youtubeUrl: "https://www.youtube.com/watch?v=zhApeaHMvfs"
+    },
+    "violent-night-2": {
+      youtubeId: "FmM2giDwLAE",
+      youtubeUrl: "https://www.youtube.com/watch?v=FmM2giDwLAE"
+    },
+    "the-gallerist": {
+      youtubeId: "2ZW9QDB_PHA",
+      youtubeUrl: "https://www.youtube.com/watch?v=2ZW9QDB_PHA"
+    },
+    "avatar-fire-and-ash": {
+      youtubeId: "nb_fFj_0rq8",
+      youtubeUrl: "https://www.youtube.com/watch?v=nb_fFj_0rq8"
+    },
+    "wicked-for-good": {
+      youtubeId: "vt98AlBDI9Y",
+      youtubeUrl: "https://www.youtube.com/watch?v=vt98AlBDI9Y"
+    }
+  };
 
   const ANTICIPATED_RATINGS = {
     "dune-part-three": 8.9,
@@ -105,12 +144,18 @@
       }
     });
 
-    return ordered.map((movie) => ({
-      ...movie,
-      displayRating: movie.rating !== null && movie.rating !== undefined
-        ? movie.rating
-        : (ANTICIPATED_RATINGS[movie.id] || 8.5)
-    }));
+    return ordered.map((movie) => {
+      const trailer = TRAILER_VIDEOS[movie.id] || {};
+      return {
+        ...movie,
+        trailerYoutubeId: movie.trailerYoutubeId || trailer.youtubeId || "",
+        trailerYoutubeUrl: movie.trailerYoutubeUrl || trailer.youtubeUrl || "",
+        trailerSrc: movie.trailerSrc || trailer.src || "",
+        displayRating: movie.rating !== null && movie.rating !== undefined
+          ? movie.rating
+          : (ANTICIPATED_RATINGS[movie.id] || 8.5)
+      };
+    });
   }
 
   const catalog = buildCatalog();
@@ -134,7 +179,7 @@
   }
 
   function formatTime(seconds) {
-    const s = Math.max(0, Math.floor(seconds));
+    const s = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
     const m = Math.floor(s / 60);
     const rem = s % 60;
     return `${m}:${rem < 10 ? "0" : ""}${rem}`;
@@ -146,6 +191,15 @@
     return div.innerHTML;
   }
 
+  function getYoutubeWatchUrl(movie) {
+    if (movie && movie.trailerYoutubeUrl) return movie.trailerYoutubeUrl;
+    if (movie && movie.trailerYoutubeId) {
+      return `https://www.youtube.com/watch?v=${encodeURIComponent(movie.trailerYoutubeId)}`;
+    }
+    const title = movie ? movie.title : "movie";
+    return `https://www.youtube.com/results?search_query=${encodeURIComponent(title + " official trailer")}`;
+  }
+
   /* Application state */
   const state = {
     view: "coming-soon",
@@ -153,11 +207,17 @@
     pageIndex: 0,
     selectedMovie: catalog[0] || FALLBACK_MOVIES[0],
     trailer: {
+      mode: "idle", // "idle" | "youtube" | "video" | "preview"
       playing: false,
       muted: false,
       elapsed: 0,
+      duration: PREVIEW_DURATION,
       intervalId: null,
-      audioCtx: null
+      watchdogId: null,
+      ytPlayer: null,
+      ytReady: false,
+      audioCtx: null,
+      loadToken: 0
     }
   };
 
@@ -191,9 +251,23 @@
 
     trailerMovieTitle: document.getElementById("trailer-movie-title"),
     trailerPlayer: document.getElementById("trailer-player"),
+    trailerVideo: document.getElementById("trailer-video"),
+    trailerYtContainer: document.getElementById("trailer-yt-container"),
+    trailerLoading: document.getElementById("trailer-loading"),
+    trailerStage: document.getElementById("trailer-stage"),
     trailerBackdrop: document.getElementById("trailer-backdrop"),
+    trailerSlatePoster: document.getElementById("trailer-slate-poster"),
+    trailerSlateTag: document.getElementById("trailer-slate-tag"),
+    trailerSlateTitle: document.getElementById("trailer-slate-title"),
+    trailerSlateSub: document.getElementById("trailer-slate-sub"),
     trailerReelBadge: document.getElementById("trailer-reel-badge"),
     trailerReelCaption: document.getElementById("trailer-reel-caption"),
+    trailerError: document.getElementById("trailer-error"),
+    trailerErrorTitle: document.getElementById("trailer-error-title"),
+    trailerErrorMessage: document.getElementById("trailer-error-message"),
+    trailerRetryBtn: document.getElementById("trailer-retry-btn"),
+    trailerFallbackBtn: document.getElementById("trailer-fallback-btn"),
+    trailerErrorYt: document.getElementById("trailer-error-yt"),
     trailerCenterPlay: document.getElementById("trailer-center-play"),
     trailerToggleBtn: document.getElementById("trailer-toggle-btn"),
     trailerProgress: document.getElementById("trailer-progress"),
@@ -327,7 +401,100 @@
     el.bookTicketsBtn.href = `select-cinema.html?movie=${encodeURIComponent(movie.id)}`;
   }
 
-  /* ---------- Render & Control Interactive Trailer Player ---------- */
+  /* ---------- YouTube IFrame API Loader ---------- */
+  let ytApiPromise = null;
+
+  function loadYouTubeApi() {
+    if (window.YT && typeof window.YT.Player === "function") {
+      return Promise.resolve(window.YT);
+    }
+    if (ytApiPromise) return ytApiPromise;
+
+    ytApiPromise = new Promise((resolve, reject) => {
+      const existingScript = document.querySelector('script[src*="youtube.com/iframe_api"]');
+      const previousCallback = window.onYouTubeIframeAPIReady;
+      let settled = false;
+
+      const timeoutId = window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        ytApiPromise = null;
+        reject(new Error("YouTube player script timed out. Check your internet connection."));
+      }, YOUTUBE_API_TIMEOUT_MS);
+
+      function finishResolve() {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeoutId);
+        resolve(window.YT);
+      }
+
+      function finishReject(message) {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeoutId);
+        ytApiPromise = null;
+        reject(new Error(message));
+      }
+
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof previousCallback === "function") {
+          try {
+            previousCallback();
+          } catch {
+            /* Ignore errors from unrelated listeners */
+          }
+        }
+        finishResolve();
+      };
+
+      if (!existingScript) {
+        const script = document.createElement("script");
+        script.src = "https://www.youtube.com/iframe_api";
+        script.async = true;
+        script.onerror = () => finishReject("Could not load the YouTube player API. You may be offline or YouTube is blocked.");
+        document.head.appendChild(script);
+      }
+    });
+
+    return ytApiPromise;
+  }
+
+  function describeYouTubeError(code) {
+    switch (code) {
+      case 2:
+        return "The trailer link contains an invalid video parameter.";
+      case 5:
+        return "Your browser could not play this YouTube HTML5 video stream.";
+      case 100:
+        return "This trailer video was removed or marked private on YouTube.";
+      case 101:
+      case 150:
+        return "The video owner has disabled embedded playback outside YouTube for this trailer.";
+      case 153:
+        return "YouTube blocked embedded playback from this page origin (Error 153). Serve the site over http://localhost or open the trailer directly on YouTube.";
+      default:
+        return `YouTube reported a playback error (code ${code || "unknown"}).`;
+    }
+  }
+
+  function describeMediaError(mediaError) {
+    if (!mediaError) return "The trailer video could not be decoded or loaded.";
+    switch (mediaError.code) {
+      case MediaError.MEDIA_ERR_ABORTED:
+        return "Trailer playback was aborted before loading finished.";
+      case MediaError.MEDIA_ERR_NETWORK:
+        return "A network error interrupted downloading the trailer video.";
+      case MediaError.MEDIA_ERR_DECODE:
+        return "The trailer video format is corrupted or unsupported by your browser.";
+      case MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
+        return "The trailer video source could not be found or its format is unsupported.";
+      default:
+        return "The trailer video is unplayable in this browser.";
+    }
+  }
+
+  /* ---------- Trailer UI & Teardown Helpers ---------- */
   function getTrailerScenes(movie) {
     return [
       { badge: "CINEVERSE EXCLUSIVE", text: `Coming ${formatReleaseDate(movie.releaseDate)}` },
@@ -337,13 +504,86 @@
     ];
   }
 
+  function stopProgressTimer() {
+    if (state.trailer.intervalId) {
+      clearInterval(state.trailer.intervalId);
+      state.trailer.intervalId = null;
+    }
+  }
+
+  function stopWatchdog() {
+    if (state.trailer.watchdogId) {
+      clearTimeout(state.trailer.watchdogId);
+      state.trailer.watchdogId = null;
+    }
+  }
+
+  function setTrailerLoading(isLoading) {
+    el.trailerLoading.hidden = !isLoading;
+    el.trailerPlayer.classList.toggle("is-loading", isLoading);
+  }
+
+  function hideTrailerError() {
+    el.trailerError.hidden = true;
+    el.trailerPlayer.classList.remove("has-error");
+  }
+
+  function destroyYouTubePlayer() {
+    if (state.trailer.ytPlayer) {
+      try {
+        state.trailer.ytPlayer.destroy();
+      } catch {
+        /* Ignore cleanup errors if iframe was detached */
+      }
+      state.trailer.ytPlayer = null;
+    }
+    state.trailer.ytReady = false;
+    el.trailerYtContainer.innerHTML = "";
+    el.trailerYtContainer.hidden = true;
+    el.trailerPlayer.classList.remove("has-youtube");
+  }
+
+  function destroyNativeVideo() {
+    el.trailerVideo.pause();
+    el.trailerVideo.removeAttribute("src");
+    el.trailerVideo.load();
+    el.trailerVideo.hidden = true;
+    el.trailerPlayer.classList.remove("has-native-video");
+  }
+
+  function showTrailerError(title, message) {
+    state.trailer.loadToken += 1;
+    stopProgressTimer();
+    stopWatchdog();
+    setTrailerLoading(false);
+    destroyYouTubePlayer();
+    destroyNativeVideo();
+
+    state.trailer.mode = "idle";
+    state.trailer.playing = false;
+    el.trailerPlayer.classList.remove("is-playing");
+    el.trailerPlayer.classList.add("has-error");
+
+    el.trailerErrorTitle.textContent = title || "Trailer Video Unplayable";
+    el.trailerErrorMessage.textContent = message || "We could not play this trailer video.";
+    el.trailerErrorYt.href = getYoutubeWatchUrl(state.selectedMovie);
+    el.trailerError.hidden = false;
+  }
+
   function renderTrailerMeta(movie) {
     if (!movie) return;
     resetTrailer();
+
+    const ytUrl = getYoutubeWatchUrl(movie);
     el.trailerMovieTitle.textContent = movie.title;
     el.trailerBackdrop.src = movie.backdrop || movie.poster;
     el.trailerBackdrop.alt = `${movie.title} trailer preview`;
-    el.trailerYoutubeLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(movie.title + " official trailer")}`;
+    el.trailerSlatePoster.src = movie.poster;
+    el.trailerSlateTag.textContent = movie.status === "coming-soon" ? "COMING SOON" : "OFFICIAL TRAILER";
+    el.trailerSlateTitle.textContent = movie.title;
+    el.trailerSlateSub.textContent = movie.genres.slice(0, 2).join(" • ");
+    el.trailerYoutubeLink.href = ytUrl;
+    el.trailerErrorYt.href = ytUrl;
     updateTrailerUI();
   }
 
@@ -375,24 +615,241 @@
   }
 
   function updateTrailerUI() {
-    const pct = Math.min(100, (state.trailer.elapsed / TRAILER_DURATION) * 100);
+    const hasKnownDuration = state.trailer.duration > 0;
+    const duration = hasKnownDuration ? state.trailer.duration : PREVIEW_DURATION;
+    const elapsed = Math.min(duration, Math.max(0, state.trailer.elapsed));
+    const pct = (state.trailer.mode === "youtube" && !hasKnownDuration)
+      ? 0
+      : Math.min(100, (elapsed / duration) * 100);
+
     el.trailerProgressFill.style.width = `${pct}%`;
     el.trailerProgressThumb.style.left = `${pct}%`;
     el.trailerProgress.setAttribute("aria-valuenow", String(Math.round(pct)));
-    el.trailerTime.textContent = `${formatTime(state.trailer.elapsed)} / ${formatTime(TRAILER_DURATION)}`;
+    el.trailerTime.textContent = (state.trailer.mode === "youtube" && !hasKnownDuration)
+      ? `${formatTime(elapsed)} / --:--`
+      : `${formatTime(elapsed)} / ${formatTime(duration)}`;
 
     const scenes = getTrailerScenes(state.selectedMovie);
     const sceneIdx = Math.min(
       scenes.length - 1,
-      Math.floor((state.trailer.elapsed / TRAILER_DURATION) * scenes.length)
+      Math.floor((elapsed / duration) * scenes.length)
     );
+    el.trailerPlayer.setAttribute("data-scene", String(sceneIdx));
     el.trailerReelBadge.textContent = scenes[sceneIdx].badge;
     el.trailerReelCaption.textContent = scenes[sceneIdx].text;
   }
 
-  function playTrailer() {
-    if (state.trailer.playing) return;
-    if (state.trailer.elapsed >= TRAILER_DURATION) {
+  /* ---------- Playback Modes (YouTube / HTML5 Video / Visual Preview) ---------- */
+  function startYouTubeProgressSync(token) {
+    stopProgressTimer();
+    state.trailer.intervalId = window.setInterval(() => {
+      if (token !== state.trailer.loadToken || !state.trailer.ytPlayer) {
+        stopProgressTimer();
+        return;
+      }
+      try {
+        const current = state.trailer.ytPlayer.getCurrentTime();
+        const total = state.trailer.ytPlayer.getDuration();
+        if (Number.isFinite(total) && total > 0) {
+          state.trailer.duration = total;
+        }
+        if (Number.isFinite(current)) {
+          state.trailer.elapsed = current;
+        }
+        updateTrailerUI();
+      } catch {
+        /* Ignore transient API reads during player teardown */
+      }
+    }, 250);
+  }
+
+  function playYouTubeTrailer(movie, forceAttempt = false) {
+    const token = ++state.trailer.loadToken;
+    hideTrailerError();
+    destroyNativeVideo();
+    destroyYouTubePlayer();
+    stopProgressTimer();
+
+    if (!movie || !movie.trailerYoutubeId) {
+      showTrailerError(
+        "Trailer Video Unavailable",
+        "No YouTube trailer link is configured for this movie."
+      );
+      return;
+    }
+
+    if (navigator.onLine === false) {
+      showTrailerError(
+        "No Internet Connection",
+        "You appear to be offline. Connect to the internet to stream the YouTube trailer, or play the built-in Visual Preview below."
+      );
+      return;
+    }
+
+    if (window.location.protocol === "file:" && !forceAttempt) {
+      showTrailerError(
+        "Local File Origin Blocked by YouTube",
+        "YouTube embeds are blocked when opened directly via file:// (Error 153). Serve the project with a local server (e.g., python -m http.server), click Retry, or watch directly on YouTube."
+      );
+      return;
+    }
+
+    state.trailer.mode = "youtube";
+    state.trailer.playing = false;
+    state.trailer.ytReady = false;
+    state.trailer.elapsed = 0;
+    state.trailer.duration = 0;
+    setTrailerLoading(true);
+    updateTrailerUI();
+
+    stopWatchdog();
+    state.trailer.watchdogId = window.setTimeout(() => {
+      if (token !== state.trailer.loadToken || state.trailer.ytReady) return;
+      showTrailerError(
+        "Trailer Timed Out",
+        "The YouTube trailer took too long to respond. Check your connection, retry, or open the trailer on YouTube."
+      );
+    }, YOUTUBE_PLAYER_TIMEOUT_MS);
+
+    loadYouTubeApi()
+      .then((YT) => {
+        if (token !== state.trailer.loadToken) return;
+
+        const mount = document.createElement("div");
+        mount.id = `yt-frame-${token}`;
+        el.trailerYtContainer.innerHTML = "";
+        el.trailerYtContainer.appendChild(mount);
+        el.trailerYtContainer.hidden = false;
+        el.trailerPlayer.classList.add("has-youtube");
+
+        const playerVars = {
+          autoplay: 1,
+          controls: 0,
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          iv_load_policy: 3,
+          enablejsapi: 1
+        };
+        if (window.location.origin && window.location.origin !== "null") {
+          playerVars.origin = window.location.origin;
+        }
+
+        state.trailer.ytPlayer = new YT.Player(mount, {
+          width: "100%",
+          height: "100%",
+          videoId: movie.trailerYoutubeId,
+          playerVars,
+          events: {
+            onReady: (event) => {
+              if (token !== state.trailer.loadToken) return;
+              stopWatchdog();
+              state.trailer.ytReady = true;
+              setTrailerLoading(false);
+
+              const dur = event.target.getDuration();
+              if (Number.isFinite(dur) && dur > 0) {
+                state.trailer.duration = dur;
+              }
+              if (state.trailer.muted) {
+                event.target.mute();
+              } else {
+                event.target.unMute();
+              }
+              event.target.playVideo();
+              updateTrailerUI();
+            },
+            onStateChange: (event) => {
+              if (token !== state.trailer.loadToken) return;
+              const YTState = window.YT && window.YT.PlayerState;
+              if (!YTState) return;
+
+              if (event.data === YTState.PLAYING) {
+                setTrailerLoading(false);
+                state.trailer.playing = true;
+                el.trailerPlayer.classList.add("is-playing");
+                const dur = event.target.getDuration();
+                if (Number.isFinite(dur) && dur > 0) {
+                  state.trailer.duration = dur;
+                }
+                startYouTubeProgressSync(token);
+              } else if (event.data === YTState.PAUSED) {
+                setTrailerLoading(false);
+                state.trailer.playing = false;
+                el.trailerPlayer.classList.remove("is-playing");
+                stopProgressTimer();
+              } else if (event.data === YTState.BUFFERING) {
+                setTrailerLoading(true);
+              } else if (event.data === YTState.ENDED) {
+                setTrailerLoading(false);
+                state.trailer.playing = false;
+                el.trailerPlayer.classList.remove("is-playing");
+                stopProgressTimer();
+                if (state.trailer.duration > 0) {
+                  state.trailer.elapsed = state.trailer.duration;
+                  updateTrailerUI();
+                }
+              } else if (event.data === YTState.CUED) {
+                setTrailerLoading(false);
+              }
+            },
+            onError: (event) => {
+              if (token !== state.trailer.loadToken) return;
+              showTrailerError("Trailer Video Unplayable", describeYouTubeError(event.data));
+            }
+          }
+        });
+      })
+      .catch((err) => {
+        if (token !== state.trailer.loadToken) return;
+        showTrailerError(
+          "YouTube Player Unavailable",
+          err && err.message ? err.message : "Could not initialize the YouTube player."
+        );
+      });
+  }
+
+  function playNativeVideoTrailer(movie) {
+    const token = ++state.trailer.loadToken;
+    hideTrailerError();
+    destroyYouTubePlayer();
+    stopProgressTimer();
+
+    state.trailer.mode = "video";
+    state.trailer.playing = false;
+    state.trailer.elapsed = 0;
+    state.trailer.duration = 0;
+    setTrailerLoading(true);
+
+    el.trailerVideo.src = movie.trailerSrc;
+    el.trailerVideo.muted = state.trailer.muted;
+    el.trailerVideo.hidden = false;
+    el.trailerPlayer.classList.add("has-native-video");
+
+    const playPromise = el.trailerVideo.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch((err) => {
+        if (token !== state.trailer.loadToken) return;
+        showTrailerError(
+          "Trailer Video Unplayable",
+          err && err.message ? err.message : "Unable to play this trailer video."
+        );
+      });
+    }
+  }
+
+  function playVisualPreview() {
+    const token = ++state.trailer.loadToken;
+    hideTrailerError();
+    stopWatchdog();
+    setTrailerLoading(false);
+    destroyYouTubePlayer();
+    destroyNativeVideo();
+    stopProgressTimer();
+
+    state.trailer.mode = "preview";
+    state.trailer.duration = PREVIEW_DURATION;
+    if (state.trailer.elapsed >= PREVIEW_DURATION) {
       state.trailer.elapsed = 0;
     }
     state.trailer.playing = true;
@@ -401,9 +858,13 @@
     updateTrailerUI();
 
     state.trailer.intervalId = window.setInterval(() => {
+      if (token !== state.trailer.loadToken) {
+        stopProgressTimer();
+        return;
+      }
       state.trailer.elapsed += 0.25;
-      if (state.trailer.elapsed >= TRAILER_DURATION) {
-        state.trailer.elapsed = TRAILER_DURATION;
+      if (state.trailer.elapsed >= PREVIEW_DURATION) {
+        state.trailer.elapsed = PREVIEW_DURATION;
         updateTrailerUI();
         pauseTrailer();
       } else {
@@ -412,22 +873,78 @@
     }, 250);
   }
 
+  function playTrailer(forceAttempt = false) {
+    if (state.trailer.playing) return;
+    const movie = state.selectedMovie;
+
+    if (state.trailer.mode === "youtube" && state.trailer.ytPlayer && state.trailer.ytReady) {
+      try {
+        state.trailer.ytPlayer.playVideo();
+        return;
+      } catch {
+        /* Fall through to re-initialize */
+      }
+    }
+
+    if (state.trailer.mode === "video" && el.trailerVideo.src) {
+      el.trailerVideo.play().catch(() => {
+        showTrailerError("Trailer Video Unplayable", describeMediaError(el.trailerVideo.error));
+      });
+      return;
+    }
+
+    if (state.trailer.mode === "preview") {
+      playVisualPreview();
+      return;
+    }
+
+    if (movie && movie.trailerSrc) {
+      playNativeVideoTrailer(movie);
+    } else if (movie && movie.trailerYoutubeId) {
+      playYouTubeTrailer(movie, forceAttempt);
+    } else {
+      showTrailerError(
+        "Trailer Video Unavailable",
+        "No video trailer source was found for this movie. Try the Visual Preview or search on YouTube."
+      );
+    }
+  }
+
   function pauseTrailer() {
     state.trailer.playing = false;
     el.trailerPlayer.classList.remove("is-playing");
-    if (state.trailer.intervalId) {
-      clearInterval(state.trailer.intervalId);
-      state.trailer.intervalId = null;
+    stopProgressTimer();
+
+    if (state.trailer.mode === "youtube" && state.trailer.ytPlayer && state.trailer.ytReady) {
+      try {
+        state.trailer.ytPlayer.pauseVideo();
+      } catch {
+        /* Ignore pause errors if player was destroyed */
+      }
+    } else if (state.trailer.mode === "video") {
+      el.trailerVideo.pause();
     }
   }
 
   function resetTrailer() {
-    pauseTrailer();
+    state.trailer.loadToken += 1;
+    stopProgressTimer();
+    stopWatchdog();
+    setTrailerLoading(false);
+    hideTrailerError();
+    destroyYouTubePlayer();
+    destroyNativeVideo();
+
+    state.trailer.mode = "idle";
+    state.trailer.playing = false;
     state.trailer.elapsed = 0;
+    state.trailer.duration = PREVIEW_DURATION;
+    el.trailerPlayer.classList.remove("is-playing");
     updateTrailerUI();
   }
 
   function toggleTrailerPlayback() {
+    if (!el.trailerError.hidden) return;
     if (state.trailer.playing) {
       pauseTrailer();
     } else {
@@ -435,12 +952,30 @@
     }
   }
 
+  function seekToSeconds(targetSeconds) {
+    const duration = state.trailer.duration > 0 ? state.trailer.duration : PREVIEW_DURATION;
+    const clamped = Math.min(duration, Math.max(0, targetSeconds));
+    state.trailer.elapsed = clamped;
+
+    if (state.trailer.mode === "youtube" && state.trailer.ytPlayer && state.trailer.ytReady) {
+      try {
+        state.trailer.ytPlayer.seekTo(clamped, true);
+      } catch {
+        /* Ignore seek errors */
+      }
+    } else if (state.trailer.mode === "video") {
+      el.trailerVideo.currentTime = clamped;
+    }
+
+    updateTrailerUI();
+  }
+
   function seekTrailer(clientX) {
     const rect = el.trailerProgress.getBoundingClientRect();
     if (!rect.width) return;
     const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-    state.trailer.elapsed = ratio * TRAILER_DURATION;
-    updateTrailerUI();
+    const duration = state.trailer.duration > 0 ? state.trailer.duration : PREVIEW_DURATION;
+    seekToSeconds(ratio * duration);
   }
 
   /* ---------- Booking State Persistence ---------- */
@@ -539,25 +1074,98 @@
       saveSelectedMovieForBooking(state.selectedMovie);
     });
 
+    /* Native HTML5 <video> events */
+    el.trailerVideo.addEventListener("loadedmetadata", () => {
+      if (state.trailer.mode !== "video") return;
+      setTrailerLoading(false);
+      if (Number.isFinite(el.trailerVideo.duration) && el.trailerVideo.duration > 0) {
+        state.trailer.duration = el.trailerVideo.duration;
+      }
+      updateTrailerUI();
+    });
+
+    el.trailerVideo.addEventListener("play", () => {
+      if (state.trailer.mode !== "video") return;
+      setTrailerLoading(false);
+      state.trailer.playing = true;
+      el.trailerPlayer.classList.add("is-playing");
+    });
+
+    el.trailerVideo.addEventListener("pause", () => {
+      if (state.trailer.mode !== "video") return;
+      state.trailer.playing = false;
+      el.trailerPlayer.classList.remove("is-playing");
+    });
+
+    el.trailerVideo.addEventListener("timeupdate", () => {
+      if (state.trailer.mode !== "video") return;
+      state.trailer.elapsed = el.trailerVideo.currentTime || 0;
+      if (Number.isFinite(el.trailerVideo.duration) && el.trailerVideo.duration > 0) {
+        state.trailer.duration = el.trailerVideo.duration;
+      }
+      updateTrailerUI();
+    });
+
+    el.trailerVideo.addEventListener("ended", () => {
+      if (state.trailer.mode !== "video") return;
+      state.trailer.playing = false;
+      el.trailerPlayer.classList.remove("is-playing");
+    });
+
+    el.trailerVideo.addEventListener("error", () => {
+      if (state.trailer.mode !== "video") return;
+      showTrailerError("Trailer Video Unplayable", describeMediaError(el.trailerVideo.error));
+    });
+
     /* Trailer player controls */
     el.trailerCenterPlay.addEventListener("click", toggleTrailerPlayback);
     el.trailerToggleBtn.addEventListener("click", toggleTrailerPlayback);
-    document.getElementById("trailer-stage").addEventListener("click", toggleTrailerPlayback);
+    el.trailerStage.addEventListener("click", toggleTrailerPlayback);
+
+    el.trailerPlayer.addEventListener("keydown", (e) => {
+      if (e.target !== el.trailerPlayer) return;
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        toggleTrailerPlayback();
+      }
+    });
+
+    el.trailerRetryBtn.addEventListener("click", () => {
+      resetTrailer();
+      playTrailer(true);
+    });
+
+    el.trailerFallbackBtn.addEventListener("click", () => {
+      playVisualPreview();
+    });
 
     el.trailerProgress.addEventListener("click", (e) => seekTrailer(e.clientX));
     el.trailerProgress.addEventListener("keydown", (e) => {
+      const step = state.trailer.mode === "preview" ? 2 : 5;
       if (e.key === "ArrowRight") {
-        state.trailer.elapsed = Math.min(TRAILER_DURATION, state.trailer.elapsed + 2);
-        updateTrailerUI();
+        seekToSeconds(state.trailer.elapsed + step);
       } else if (e.key === "ArrowLeft") {
-        state.trailer.elapsed = Math.max(0, state.trailer.elapsed - 2);
-        updateTrailerUI();
+        seekToSeconds(state.trailer.elapsed - step);
       }
     });
 
     el.trailerMuteBtn.addEventListener("click", () => {
       state.trailer.muted = !state.trailer.muted;
       el.trailerPlayer.classList.toggle("is-muted", state.trailer.muted);
+
+      if (state.trailer.mode === "youtube" && state.trailer.ytPlayer && state.trailer.ytReady) {
+        try {
+          if (state.trailer.muted) {
+            state.trailer.ytPlayer.mute();
+          } else {
+            state.trailer.ytPlayer.unMute();
+          }
+        } catch {
+          /* Ignore mute errors */
+        }
+      } else if (state.trailer.mode === "video") {
+        el.trailerVideo.muted = state.trailer.muted;
+      }
     });
 
     el.trailerFullscreenBtn.addEventListener("click", () => {

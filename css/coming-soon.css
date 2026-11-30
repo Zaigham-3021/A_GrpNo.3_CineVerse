@@ -909,11 +909,68 @@ ul {
   height: 100%;
   object-fit: cover;
   background: #040B16;
-  z-index: 1;
+  z-index: 2;
 }
 
 .trailer-video[hidden] {
   display: none;
+}
+
+.trailer-yt-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #040B16;
+  z-index: 2;
+}
+
+.trailer-yt-container[hidden] {
+  display: none;
+}
+
+.trailer-yt-container iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.trailer-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-bottom: 48px;
+  background: rgba(4, 11, 22, 0.72);
+  backdrop-filter: blur(4px);
+  color: var(--text-main);
+  font-family: var(--font-heading);
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+
+.trailer-loading[hidden] {
+  display: none;
+}
+
+.trailer-spinner {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid rgba(40, 120, 255, 0.25);
+  border-top-color: var(--cyan);
+  animation: trailerSpin 0.8s linear infinite;
+}
+
+@keyframes trailerSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .trailer-backdrop {
@@ -1090,7 +1147,8 @@ ul {
   transform: none;
 }
 
-.trailer-player.has-native-video .trailer-stage {
+.trailer-player.has-native-video .trailer-stage,
+.trailer-player.has-youtube .trailer-stage {
   opacity: 0;
   pointer-events: none;
 }
@@ -1198,7 +1256,8 @@ ul {
   transition: transform var(--transition), background var(--transition), opacity var(--transition);
 }
 
-.trailer-player.has-error .trailer-center-play {
+.trailer-player.has-error .trailer-center-play,
+.trailer-player.is-loading .trailer-center-play {
   opacity: 0;
   pointer-events: none;
 }
@@ -1581,7 +1640,7 @@ ul {
   }
 
   /* On vertical page, Watch Trailer is already visible below, so hide redundant button */
-  .pill-btn--trailer {
+  .details-actions .pill-btn--trailer {
     display: none;
   }
 
