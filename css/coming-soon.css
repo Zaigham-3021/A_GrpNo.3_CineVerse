@@ -552,7 +552,7 @@ ul {
   height: 15px;
 }
 
-/* 4-Card Row + Right Circular Play/Next Button */
+/* 4-Card Row + Left/Right Circular Navigation Buttons */
 .carousel-stage {
   display: flex;
   align-items: center;
@@ -629,7 +629,7 @@ ul {
   -webkit-box-orient: vertical;
 }
 
-.carousel-next-btn {
+.carousel-nav-btn {
   display: grid;
   place-items: center;
   width: 52px;
@@ -644,19 +644,19 @@ ul {
   transition: transform var(--transition), border-color var(--transition), background var(--transition), color var(--transition);
 }
 
-.carousel-next-btn svg {
+.carousel-nav-btn svg {
   width: 22px;
   height: 22px;
 }
 
-.carousel-next-btn:hover {
+.carousel-nav-btn:hover {
   transform: scale(1.07);
   border-color: var(--cyan);
   color: var(--cyan);
   background: rgba(20, 45, 82, 0.95);
 }
 
-.carousel-next-btn[hidden] {
+.carousel-nav-btn[hidden] {
   display: none;
 }
 
@@ -1573,13 +1573,13 @@ ul {
     line-clamp: 1;
   }
 
-  .carousel-next-btn {
+  .carousel-nav-btn {
     width: 34px;
     height: 34px;
     margin-bottom: 20px;
   }
 
-  .carousel-next-btn svg {
+  .carousel-nav-btn svg {
     width: 15px;
     height: 15px;
   }

@@ -236,6 +236,7 @@
     searchClear: document.getElementById("search-clear"),
     resetSearchBtn: document.getElementById("reset-search-btn"),
     posterGrid: document.getElementById("coming-soon-grid"),
+    carouselPrevBtn: document.getElementById("carousel-prev-btn"),
     carouselNextBtn: document.getElementById("carousel-next-btn"),
     searchEmpty: document.getElementById("search-empty"),
 
@@ -353,6 +354,7 @@
     el.posterGrid.hidden = total === 0;
 
     if (total === 0) {
+      el.carouselPrevBtn.hidden = true;
       el.carouselNextBtn.hidden = true;
       el.posterGrid.innerHTML = "";
       return;
@@ -366,7 +368,9 @@
       cards.push(filtered[(start + i) % total]);
     }
 
-    el.carouselNextBtn.hidden = total <= 4;
+    const hideNav = total <= 4;
+    el.carouselPrevBtn.hidden = hideNav;
+    el.carouselNextBtn.hidden = hideNav;
 
     el.posterGrid.innerHTML = cards.map((movie) => {
       const isSelected = state.selectedMovie && state.selectedMovie.id === movie.id;
@@ -1034,13 +1038,16 @@
       el.searchInput.focus();
     });
 
-    /* Circular right-arrow button advances the 4-card carousel */
-    el.carouselNextBtn.addEventListener("click", () => {
+    /* Circular left/right arrow buttons page through the 4-card carousel */
+    function stepCarousel(delta) {
       const filtered = getFilteredMovies();
       if (filtered.length <= 4) return;
-      state.pageIndex = (state.pageIndex + 4) % filtered.length;
+      state.pageIndex = ((state.pageIndex + delta) % filtered.length + filtered.length) % filtered.length;
       renderPosterRow();
-    });
+    }
+
+    el.carouselPrevBtn.addEventListener("click", () => stepCarousel(-4));
+    el.carouselNextBtn.addEventListener("click", () => stepCarousel(4));
 
     /* Clicking any movie poster card selects it & opens Details view */
     el.posterGrid.addEventListener("click", (e) => {

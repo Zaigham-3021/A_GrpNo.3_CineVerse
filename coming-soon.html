@@ -156,12 +156,24 @@
         </header>
 
         <div class="carousel-stage">
+          <button
+            type="button"
+            id="carousel-prev-btn"
+            class="carousel-nav-btn carousel-prev-btn"
+            aria-label="Show previous coming soon movies"
+            title="Previous movies"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M15.5 5.6v12.8a1 1 0 0 1-1.56.83l-9.6-6.4a1 1 0 0 1 0-1.66l9.6-6.4A1 1 0 0 1 15.5 5.6z" />
+            </svg>
+          </button>
+
           <div id="coming-soon-grid" class="poster-row" role="list" aria-live="polite"></div>
 
           <button
             type="button"
             id="carousel-next-btn"
-            class="carousel-next-btn"
+            class="carousel-nav-btn carousel-next-btn"
             aria-label="Show next coming soon movies"
             title="Next movies"
           >
