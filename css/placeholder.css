@@ -1,5 +1,4 @@
 /* ==========================================================================
-<<<<<<< Updated upstream
    CineVerse – placeholder.css
    Page-specific styles for the Placeholder page (placeholder.html).
 
@@ -8,17 +7,6 @@
    ========================================================================== */
 
 /* 18. PLACEHOLDER PAGE =================================================== */
-=======
-   CineVerse – Placeholder page stylesheet (placeholder.html)
-   Booking / login / info placeholder card.
-
-   CONTENTS
-   1. Placeholder Page
-   2. Responsive Breakpoints
-   ========================================================================== */
-
-/* 1. PLACEHOLDER PAGE =================================================== */
->>>>>>> Stashed changes
 .placeholder { display: grid; place-items: center; min-height: calc(100vh - var(--nav-height) - 260px); padding: 72px 0; }
 .placeholder__card { width: min(640px, 100%); padding: 40px; border-radius: 20px; background: var(--bg-secondary); border: 1px solid var(--border-subtle); text-align: center; box-shadow: var(--shadow-card); }
 .placeholder__card h1 { font-size: 2rem; margin: 16px 0 10px; }
@@ -31,13 +19,7 @@
 .notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; margin-bottom: 26px; border-radius: var(--radius-md); background: rgba(0, 194, 209, 0.08); border: 1px solid rgba(0, 194, 209, 0.3); color: var(--text-secondary); font-size: 0.9rem; text-align: left; }
 .notice svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--cyan); margin-top: 1px; }
 
-<<<<<<< Updated upstream
 /* Responsive overrides specific to placeholder page */
-=======
-/* 2. RESPONSIVE BREAKPOINTS ============================================== */
-
-/* Mobile */
->>>>>>> Stashed changes
 @media (max-width: 520px) {
   .placeholder__card { padding: 28px 20px; }
 }

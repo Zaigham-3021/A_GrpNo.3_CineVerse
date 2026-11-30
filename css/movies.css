@@ -1,5 +1,4 @@
 /* ==========================================================================
-<<<<<<< Updated upstream
    CineVerse – movies.css
    Page-specific styles for the Movies catalogue page (movies.html).
 
@@ -99,18 +98,4 @@
 
 @media (max-width: 360px) {
   .movie-grid, .movie-grid--4 { grid-template-columns: 1fr; }
-=======
-   CineVerse – Movies page stylesheet (movies.html)
-   Styles used only on the Movies catalogue page.
-
-   CONTENTS
-   1. Rating, year & sort selectors (responsive layout)
-   ========================================================================== */
-
-/* 1. RATING, YEAR & SORT SELECTORS ====================================== */
-
-/* Tablets portrait: the three selectors form an even grid */
-@media (max-width: 768px) {
-  .toolbar__row--selects { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
->>>>>>> Stashed changes
 }

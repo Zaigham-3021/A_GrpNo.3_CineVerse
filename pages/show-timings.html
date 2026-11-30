@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Show Timings | CineVerse</title>
   <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/show-timings.css" />
 </head>
 <body>
   <!-- Site Header & Responsive Navigation -->
@@ -24,16 +25,16 @@
         aria-expanded="false"
         aria-controls="primaryNav"
       >
-        <span class="hamburger-line" aria-hidden="true"></span>
-        <span class="hamburger-line" aria-hidden="true"></span>
-        <span class="hamburger-line" aria-hidden="true"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
       </button>
 
       <nav aria-label="Primary Navigation">
         <ul id="primaryNav" class="nav-links">
           <li><a href="../index.html" class="nav-link">Home</a></li>
           <li><a href="select-cinema.html" class="nav-link">Select Cinema</a></li>
-          <li><a href="show-timings.html" class="nav-link active" aria-current="page">Show Timings</a></li>
+          <li><a href="show-timings.html" class="nav-link active">Show Timings</a></li>
           <li><a href="seat-selection.html" class="nav-link">Seat Selection</a></li>
         </ul>
       </nav>
@@ -45,10 +46,10 @@
     <div class="container">
       <!-- Booking Progress Indicator -->
       <nav class="booking-steps" aria-label="Booking progress">
-        <a href="select-cinema.html" class="step-item completed" aria-label="Step 1 completed: Back to Select Cinema">
-          <span class="step-number" aria-hidden="true">&#10003;</span>
+        <div class="step-item completed">
+          <span class="step-number">&#10003;</span>
           <span>Select Cinema</span>
-        </a>
+        </div>
         <span class="step-divider" aria-hidden="true">/</span>
         <div class="step-item active" aria-current="step">
           <span class="step-number">2</span>
@@ -142,7 +143,7 @@
           </div>
 
           <!-- Inline Validation Message -->
-          <p id="timingValidationMsg" class="validation-message" role="alert" aria-atomic="true" aria-live="assertive" hidden></p>
+          <p id="timingValidationMsg" class="validation-message" role="alert" hidden></p>
 
           <!-- Navigation Actions -->
           <div class="schedule-actions">
@@ -161,6 +162,21 @@
     <div class="container footer-inner">
       <p>&copy; 2026 CineVerse &mdash; Cinema Ticket Booking.</p>
       <p>Step 2 of 3: Show Timings</p>
+      <nav class="footer-links" aria-label="All pages">
+        <a href="../index.html">Home</a>
+        <a href="../movies.html">Movies</a>
+        <a href="../now-showing.html">Now Showing</a>
+        <a href="../categories.html">Categories</a>
+        <a href="../my-bookings.html">My Bookings</a>
+        <a href="../about.html">About</a>
+        <a href="select-cinema.html">Select Cinema</a>
+        <a href="show-timings.html">Show Timings</a>
+        <a href="seat-selection.html">Seats</a>
+        <a href="checkout.html">Checkout</a>
+        <a href="profile.html">Profile</a>
+        <a href="login.html">Login</a>
+        <a href="../classic-welcome.html">Classic Welcome</a>
+      </nav>
     </div>
   </footer>
 

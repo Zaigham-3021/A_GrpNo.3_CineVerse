@@ -1,5 +1,4 @@
 /* ==========================================================================
-<<<<<<< Updated upstream
    CineVerse – now-showing.css
    Page-specific styles for the Now Showing page (now-showing.html).
 
@@ -75,17 +74,6 @@
 .empty-state p { color: var(--text-secondary); max-width: 420px; }
 
 /* 15. FEATURED BANNER (Now Showing only) ================================= */
-=======
-   CineVerse – Now Showing stylesheet (now-showing.html)
-   Featured movie banner.
-
-   CONTENTS
-   1. Featured Banner (Now Showing)
-   2. Responsive Breakpoints
-   ========================================================================== */
-
-/* 1. FEATURED BANNER (Now Showing) ====================================== */
->>>>>>> Stashed changes
 .featured {
   position: relative; display: grid; grid-template-columns: 260px 1fr; gap: 40px; align-items: center;
   padding: 40px; border-radius: 24px; overflow: hidden; isolation: isolate;
@@ -101,19 +89,12 @@
 .featured__tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .featured__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-<<<<<<< Updated upstream
 /* Responsive overrides specific to now-showing page */
-=======
-/* 2. RESPONSIVE BREAKPOINTS ============================================== */
-
-/* Tablets portrait */
->>>>>>> Stashed changes
 @media (max-width: 768px) {
   .featured { grid-template-columns: 1fr; padding: 28px; gap: 24px; }
   .featured__poster { display: none; }
   .featured::before { background: linear-gradient(0deg, rgba(7, 20, 38, 0.98) 30%, rgba(7, 20, 38, 0.6) 100%); }
   .featured__body { padding-top: 80px; }
-<<<<<<< Updated upstream
   .movie-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px; }
   .toolbar { padding: 16px; }
   .toolbar__row--selects { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
@@ -130,6 +111,4 @@
 
 @media (max-width: 360px) {
   .movie-grid { grid-template-columns: 1fr; }
-=======
->>>>>>> Stashed changes
 }

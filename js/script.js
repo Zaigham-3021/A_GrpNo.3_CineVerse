@@ -1,5 +1,4 @@
 /* ==========================================================================
-<<<<<<< Updated upstream
    CineVerse – Shared JavaScript
    --------------------------------------------------------------------------
    One script runs on every page. It checks <body data-page="..."> and only
@@ -21,36 +20,17 @@
    13. Page: Now Showing
    14. Page: Placeholder (booking / login / info pages)
    15. Start-up
-=======
-   CineVerse – Shared JavaScript (loaded on every page)
-   --------------------------------------------------------------------------
-   Configuration, helpers, card templates, filtering/sorting, navigation,
-   details dialog and scroll reveal used by every page. Each page then
-   loads its own script that defines initPage().
-
-   CONTENTS
-   1. Configuration
-   2. Icons
-   3. Helper functions
-   4. Card templates
-   5. Filtering & sorting
-   6. Navigation bar
-   7. Movie details dialog
-   8. Scroll reveal
-   9. Start-up
->>>>>>> Stashed changes
    ========================================================================== */
 
 /* 1. CONFIGURATION ======================================================= */
 
 /* Change these two links when the group's real pages are ready. */
-const BOOKING_PAGE = "placeholder.html?page=booking";
-const LOGIN_PAGE = "placeholder.html?page=login";
+const BOOKING_PAGE = "pages/select-cinema.html?book=1";
+const LOGIN_PAGE = "pages/login.html";
 
 /* The eight genres used for filters and genre cards. */
 const GENRES = ["Action", "Adventure", "Comedy", "Drama", "Horror", "Sci-Fi", "Animation", "Thriller"];
 
-<<<<<<< Updated upstream
 /* Movies featured in the homepage hero carousel (ids from js/movies.js). */
 const HERO_MOVIE_IDS = [
   "project-hail-mary",
@@ -74,8 +54,6 @@ const GENRE_IMAGES = {
   Thriller: "one-battle-after-another"
 };
 
-=======
->>>>>>> Stashed changes
 /* 2. ICONS =============================================================== */
 const ICONS = {
   star: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>',
@@ -208,7 +186,6 @@ function createShowingCard(movie) {
     </article>`;
 }
 
-<<<<<<< Updated upstream
 /* Wide card for upcoming releases. */
 function createUpcomingCard(movie) {
   const days = daysUntil(movie.releaseDate);
@@ -241,8 +218,6 @@ function createGenreCard(genre) {
     </a>`;
 }
 
-=======
->>>>>>> Stashed changes
 /* 5. FILTERING & SORTING ================================================= */
 
 /*
@@ -278,11 +253,7 @@ function sortMovies(list, sortKey) {
     case "newest":
       return sorted.sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
     default:
-<<<<<<< Updated upstream
       return sorted; // "featured" keeps the order from movies.js
-=======
-      return sorted; // "featured" keeps the order from js/movie-data.js
->>>>>>> Stashed changes
   }
 }
 
@@ -343,7 +314,6 @@ function initNavbar() {
   $$("[data-login]").forEach((link) => link.setAttribute("href", LOGIN_PAGE));
 }
 
-<<<<<<< Updated upstream
 /* 7. HERO CAROUSEL ======================================================= */
 function initHeroCarousel() {
   const hero = $("#hero");
@@ -448,9 +418,6 @@ function initRowControls(row, prevBtn, nextBtn) {
 }
 
 /* 9. MOVIE DETAILS DIALOG ================================================ */
-=======
-/* 7. MOVIE DETAILS DIALOG ================================================ */
->>>>>>> Stashed changes
 /*
   Any element with data-details="movie-id" opens this dialog.
   One click listener on the document handles every card (event delegation),
@@ -513,11 +480,7 @@ function initDetailsDialog() {
   dialog.addEventListener("close", () => document.body.classList.remove("no-scroll"));
 }
 
-<<<<<<< Updated upstream
 /* 10. SCROLL REVEAL ====================================================== */
-=======
-/* 8. SCROLL REVEAL ====================================================== */
->>>>>>> Stashed changes
 /* Sections with class "reveal" fade in when they enter the screen. */
 function initReveal() {
   const items = $$(".reveal");
@@ -536,7 +499,6 @@ function initReveal() {
   items.forEach((item) => observer.observe(item));
 }
 
-<<<<<<< Updated upstream
 /* 11. HOMEPAGE =========================================================== */
 function initHomePage() {
   initHeroCarousel();
@@ -764,24 +726,15 @@ function initPlaceholderPage() {
 }
 
 /* 15. START-UP =========================================================== */
-=======
-/* 9. START-UP ============================================================= */
-/* Shared features start first, then the page script (js/home.js, js/movies.js, ...)
-   provides initPage() for that page only. */
->>>>>>> Stashed changes
 document.addEventListener("DOMContentLoaded", () => {
   initNavbar();
   initDetailsDialog();
 
-<<<<<<< Updated upstream
   const page = document.body.dataset.page;
   if (page === "home") initHomePage();
   if (page === "movies") initMoviesPage();
   if (page === "now-showing") initNowShowingPage();
   if (page === "placeholder") initPlaceholderPage();
-=======
-  if (typeof initPage === "function") initPage();
->>>>>>> Stashed changes
 
   initReveal();
 
