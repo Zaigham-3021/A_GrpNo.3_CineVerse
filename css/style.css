@@ -33,6 +33,7 @@
   --bg-elevated: #1C3557;
   --primary: #2878FF;
   --cyan: #00C2D1;
+  --color-accent: #00C2D1;
   --text-main: #F0F6FF;
   --text-secondary: #A7B7CC;
   --text-muted: #71839B;
@@ -154,7 +155,7 @@ ul { list-style: none; }
 /* 4. NAVIGATION BAR ====================================================== */
 .navbar {
   position: sticky; top: 0; z-index: 100;
-  height: var(--nav-height);
+  height: auto; min-height: var(--nav-height);
   background: rgba(11, 27, 48, 0.92);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-subtle);
@@ -162,7 +163,7 @@ ul { list-style: none; }
 }
 .navbar.is-scrolled { background: rgba(11, 27, 48, 0.98); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
 
-.navbar__inner { display: flex; align-items: center; gap: 32px; height: 100%; }
+.navbar__inner { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 32px; min-height: var(--nav-height); height: auto; }
 
 .logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-heading); font-weight: 700; font-size: 1.4rem; letter-spacing: -0.01em; }
 .logo__icon {
@@ -172,7 +173,7 @@ ul { list-style: none; }
 .logo__icon svg { width: 22px; height: 22px; }
 .logo__accent { color: var(--cyan); }
 
-.nav-links { display: flex; align-items: center; gap: 4px; }
+.nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .nav-links a {
   position: relative; display: block; padding: 8px 14px;
   border-radius: var(--radius-sm);
@@ -531,6 +532,9 @@ ul { list-style: none; }
 .socials svg { width: 18px; height: 18px; }
 .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; color: var(--text-muted); font-size: 0.85rem; }
 .footer__bottom a { text-decoration: underline; text-underline-offset: 3px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 14px; flex-basis: 100%; }
+.footer-links a { color: var(--text-secondary); font-size: 0.85rem; }
+.footer-links a:hover { color: var(--cyan); }
 .footer__bottom a:hover { color: var(--cyan); }
 
 /* 18. PLACEHOLDER PAGE =================================================== */

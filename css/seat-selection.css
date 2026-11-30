@@ -110,15 +110,21 @@
 /* Seat grid section */
 .seat-selection-section { margin-bottom: 32px; }
 .seat-grid {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 10px; max-width: 480px; margin: 0 auto 28px;
+  display: flex; flex-direction: column;
+  gap: 8px; max-width: 560px; margin: 0 auto 28px;
 }
+.seat-row {
+  display: grid; grid-template-columns: 28px repeat(8, 1fr);
+  gap: 8px; align-items: center;
+}
+.seat-row-label { color: var(--text-muted); font-size: 0.8rem; text-align: center; }
 .seat-grid .seat {
   width: 100%; aspect-ratio: 1; border-radius: 6px; cursor: pointer;
+  background: var(--bg-elevated); color: var(--text-secondary);
+  font-size: 0.62rem; padding: 0;
   transition: background var(--transition), border-color var(--transition), transform var(--transition);
 }
-.seat-grid .seat.available:hover { background: rgba(40, 120, 255, 0.35); border-color: var(--primary); transform: scale(1.08); }
+.seat-grid .seat:not(.booked):hover { background: rgba(40, 120, 255, 0.35); border-color: var(--primary); transform: scale(1.08); }
 .seat-grid .seat.booked { cursor: not-allowed; }
 
 /* Summary and confirm */
@@ -161,9 +167,18 @@
 .btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); }
 
 /* Responsive */
+@media (max-width: 1024px) {
+  .site-header .nav-links { display: flex; }
+}
 @media (max-width: 768px) {
   .hamburger-btn { display: flex; }
+  .site-header .navbar { position: relative; }
   .site-header .nav-links { display: none; }
-  .seat-grid { grid-template-columns: repeat(8, 1fr); gap: 7px; }
+  .site-header .nav-links.is-open {
+    display: flex; flex-direction: column;
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 120;
+    padding: 12px; background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-subtle);
+  }
   .page-hero { flex-direction: column; }
 }

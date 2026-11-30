@@ -25,8 +25,8 @@
 /* 1. CONFIGURATION ======================================================= */
 
 /* Change these two links when the group's real pages are ready. */
-const BOOKING_PAGE = "placeholder.html?page=booking";
-const LOGIN_PAGE = "placeholder.html?page=login";
+const BOOKING_PAGE = "pages/select-cinema.html?book=1";
+const LOGIN_PAGE = "pages/login.html";
 
 /* The eight genres used for filters and genre cards. */
 const GENRES = ["Action", "Adventure", "Comedy", "Drama", "Horror", "Sci-Fi", "Animation", "Thriller"];

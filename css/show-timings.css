@@ -168,8 +168,41 @@
 @media (max-width: 1024px) {
   .timings-layout { grid-template-columns: 220px 1fr; gap: 20px; }
 }
+.movie-pill-btn {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 10px 12px; border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle); background: var(--bg-card);
+  color: var(--text-secondary); text-align: left; cursor: pointer;
+}
+.movie-pill-btn:hover { border-color: rgba(0, 194, 209, 0.35); color: var(--text-main); }
+.movie-pill-btn.is-active { border-color: var(--primary); background: rgba(40, 120, 255, 0.1); color: var(--text-main); }
+.date-btn.is-selected { background: var(--gradient-primary); border-color: transparent; color: #fff; }
+.date-btn-day { display: block; font-size: 0.75rem; opacity: 0.8; }
+.date-btn-num { display: block; font-weight: 700; font-size: 1.1rem; }
+.time-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  min-width: 140px; padding: 10px 14px; border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle); background: var(--bg-card);
+  color: var(--text-secondary); cursor: pointer;
+}
+.time-btn:hover { border-color: rgba(0, 194, 209, 0.35); color: var(--text-main); }
+.time-btn.is-selected { background: var(--gradient-primary); border-color: transparent; color: #fff; }
+.time-btn-label { font-weight: 700; }
+.time-btn-sub { font-size: 0.75rem; opacity: 0.85; }
+.feature-tag { padding: 3px 10px; border-radius: 999px; background: var(--bg-elevated); color: var(--text-secondary); font-size: 0.78rem; }
+
+@media (max-width: 1024px) {
+  .site-header .nav-links { display: flex; }
+}
 @media (max-width: 768px) {
   .hamburger-btn { display: flex; }
+  .site-header .navbar { position: relative; }
+  .site-header .nav-links.is-open {
+    display: flex; flex-direction: column;
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 120;
+    padding: 12px; background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-subtle);
+  }
   .site-header .nav-links { display: none; }
   .timings-layout { grid-template-columns: 1fr; }
   .movie-poster-card { position: static; }
