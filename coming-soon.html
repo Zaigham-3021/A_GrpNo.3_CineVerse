@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CineVerse Coming Soon — explore upcoming releases, view movie details, and watch official trailers.">
+  <meta name="theme-color" content="#071426">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Coming Soon | CineVerse</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/coming-soon.css">
+</head>
+<body data-view="coming-soon">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- Atmospheric background canvas (midnight blue glows & film-strip accents) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-glow ambient-glow--top"></div>
+    <div class="ambient-glow ambient-glow--bottom"></div>
+    <svg class="ambient-film ambient-film--right" viewBox="0 0 240 240" fill="none">
+      <rect x="20" y="20" width="200" height="200" rx="12" stroke="currentColor" stroke-width="2" />
+      <line x1="20" y1="60" x2="220" y2="60" stroke="currentColor" stroke-width="2" />
+      <line x1="20" y1="180" x2="220" y2="180" stroke="currentColor" stroke-width="2" />
+      <rect x="38" y="32" width="22" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
+      <rect x="82" y="32" width="22" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
+      <rect x="126" y="32" width="22" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
+      <rect x="170" y="32" width="22" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
+      <rect x="38" y="192" width="22" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
+      <rect x="82" y="192" width="22" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
+      <rect x="126" y="192" width="22" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
+      <rect x="170" y="192" width="22" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
+    </svg>
+    <svg class="ambient-film ambient-film--left" viewBox="0 0 240 240" fill="none">
+      <rect x="20" y="20" width="200" height="200" rx="12" stroke="currentColor" stroke-width="2" />
+      <line x1="20" y1="60" x2="220" y2="60" stroke="currentColor" stroke-width="2" />
+      <line x1="20" y1="180" x2="220" y2="180" stroke="currentColor" stroke-width="2" />
+      <rect x="38" y="32" width="22" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
+      <rect x="82" y="32" width="22" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
+      <rect x="126" y="32" width="22" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
+      <rect x="170" y="32" width="22" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
+    </svg>
+  </div>
+
+  <!-- ===== Shared Top Navigation Bar ===== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" aria-label="CineVerse Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="14" rx="2.5" />
+            <path d="m2 6 4-4M8 6l4-4M14 6l4-4M2 11h20" />
+            <path d="m10 13.5 4.5 2.5-4.5 2.5z" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <span class="brand-text">Cine<span class="brand-accent">Verse</span></span>
+      </a>
+
+      <!-- Desktop Navigation (Home | Movies | Genres | Coming Soon | Profile) -->
+      <div class="header-right">
+        <nav aria-label="Primary Navigation">
+          <ul class="nav-links">
+            <li><a href="index.html" class="nav-link">Home</a></li>
+            <li><a href="movies.html" class="nav-link">Movies</a></li>
+            <li><a href="index.html#genre-title" class="nav-link">Genres</a></li>
+            <li>
+              <button type="button" id="nav-coming-soon" class="nav-link nav-link--active" aria-current="page">
+                Coming Soon
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <a href="profile.html" id="profile-link" class="profile-btn" aria-label="User Account / Profile" title="Account">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" />
+            <circle cx="12" cy="9.5" r="3" />
+            <path d="M6.8 18.6a6 6 0 0 1 10.4 0" />
+          </svg>
+        </a>
+
+        <!-- Mobile Hamburger Button (Vertical Page prototype) -->
+        <button
+          type="button"
+          id="hamburger-btn"
+          class="hamburger-btn"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="mobile-menu" hidden>
+      <div class="mobile-menu__search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <label class="visually-hidden" for="mobile-search-input">Search upcoming movies</label>
+        <input id="mobile-search-input" type="search" placeholder="Search" autocomplete="off">
+      </div>
+      <nav aria-label="Mobile Navigation">
+        <ul class="mobile-nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="movies.html">Movies</a></li>
+          <li><a href="index.html#genre-title">Genres</a></li>
+          <li><a href="#coming-soon-section" class="is-active" id="mobile-coming-soon-link">Coming Soon</a></li>
+          <li><a href="profile.html" id="mobile-profile-link">My Profile / Login</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== Main Interactive Showcase ===== -->
+  <main id="main" class="page-main">
+    <div class="container stage-container">
+
+      <!-- 1. COMING SOON VIEW (Horizontal Screen 1 & Vertical Section 1) -->
+      <section id="coming-soon-section" class="view-section view-coming-soon" aria-labelledby="coming-soon-heading">
+        <header class="coming-soon-header">
+          <div class="title-row">
+            <span class="title-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="2" fill="currentColor" />
+                <circle cx="12" cy="6.8" r="1.3" fill="currentColor" stroke="none" />
+                <circle cx="12" cy="17.2" r="1.3" fill="currentColor" stroke="none" />
+                <circle cx="6.8" cy="12" r="1.3" fill="currentColor" stroke="none" />
+                <circle cx="17.2" cy="12" r="1.3" fill="currentColor" stroke="none" />
+                <path d="M12 21h8" />
+              </svg>
+            </span>
+            <h1 id="coming-soon-heading">Coming <span class="text-accent">Soon</span></h1>
+          </div>
+
+          <form class="search-bar" id="search-form" role="search">
+            <svg class="search-bar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <label class="visually-hidden" for="movie-search">Search coming soon movies</label>
+            <input id="movie-search" type="search" placeholder="Search" autocomplete="off">
+            <button type="button" id="search-clear" class="search-bar__clear" aria-label="Clear search" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </form>
+        </header>
+
+        <div class="carousel-stage">
+          <button
+            type="button"
+            id="carousel-prev-btn"
+            class="carousel-nav-btn carousel-prev-btn"
+            aria-label="Show previous coming soon movies"
+            title="Previous movies"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M15.5 5.6v12.8a1 1 0 0 1-1.56.83l-9.6-6.4a1 1 0 0 1 0-1.66l9.6-6.4A1 1 0 0 1 15.5 5.6z" />
+            </svg>
+          </button>
+
+          <div id="coming-soon-grid" class="poster-row" role="list" aria-live="polite"></div>
+
+          <button
+            type="button"
+            id="carousel-next-btn"
+            class="carousel-nav-btn carousel-next-btn"
+            aria-label="Show next coming soon movies"
+            title="Next movies"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8.5 5.6v12.8a1 1 0 0 0 1.56.83l9.6-6.4a1 1 0 0 0 0-1.66l-9.6-6.4A1 1 0 0 0 8.5 5.6z" />
+            </svg>
+          </button>
+        </div>
+
+        <p id="search-empty" class="empty-message" hidden>
+          No upcoming movies match your search.
+          <button type="button" id="reset-search-btn" class="inline-reset">Reset</button>
+        </p>
+      </section>
+
+      <!-- 2. MOVIE DETAILS VIEW (Horizontal Screen 2 & Vertical Section 2) -->
+      <section id="movie-details-section" class="view-section view-details" aria-labelledby="details-movie-title">
+        <article class="details-layout">
+          <div class="details-poster-wrap">
+            <img id="details-poster" class="details-poster" src="assets/posters/dune-part-three.jpg" alt="Movie poster">
+          </div>
+
+          <div class="details-info">
+            <h2 id="details-movie-title" class="details-title">Movie Title</h2>
+
+            <p class="details-rating" id="details-rating">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+              </svg>
+              <span id="details-rating-value">8.5/10</span>
+            </p>
+
+            <dl class="details-meta-list">
+              <div class="details-meta-item">
+                <dt>Genre:</dt>
+                <dd id="details-genre">Sci-Fi, Adventure</dd>
+              </div>
+              <div class="details-meta-item">
+                <dt>Duration:</dt>
+                <dd id="details-duration">2hr 30min</dd>
+              </div>
+              <div class="details-meta-item">
+                <dt>Release:</dt>
+                <dd id="details-release">15-12-2026</dd>
+              </div>
+            </dl>
+
+            <div class="details-description">
+              <h3>Description</h3>
+              <p id="details-overview">Movie description will appear here.</p>
+            </div>
+
+            <div class="details-actions">
+              <button type="button" id="watch-trailer-btn" class="pill-btn pill-btn--trailer">
+                <span class="pill-btn__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5.5v13l10-6.5-10-6.5z" />
+                  </svg>
+                </span>
+                <span>Watch Trailer</span>
+              </button>
+
+              <a href="select-cinema.html" id="book-tickets-btn" class="pill-btn pill-btn--book">
+                <span class="pill-btn__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9a3 3 0 0 0 0 6v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3a3 3 0 0 0 0-6V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z" />
+                    <path d="M13 5v2M13 11v2M13 17v2" />
+                  </svg>
+                </span>
+                <span>Book Tickets</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 3. WATCHING TRAILER VIEW (Horizontal Screen 3 & Vertical Section 3) -->
+      <section id="trailer-section" class="view-section view-trailer" aria-labelledby="trailer-heading">
+        <header class="trailer-header">
+          <div class="trailer-heading-row">
+            <span class="trailer-heading-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2.5" />
+                <path d="m2 5 4-3M8 5l4-3M14 5l4-3M2 9.5h20" />
+                <path d="m10 12 5 2.75-5 2.75z" fill="currentColor" stroke="none" />
+              </svg>
+            </span>
+            <h2 id="trailer-heading" class="trailer-title-main">
+              <span class="desktop-only-label">Watching Trailer</span>
+              <span class="mobile-only-label">Watch Trailer</span>
+            </h2>
+          </div>
+          <p id="trailer-movie-title" class="trailer-movie-name">Movie Title</p>
+        </header>
+
+        <div class="trailer-player" id="trailer-player" tabindex="0" aria-label="Trailer video player">
+          <!-- Real HTML5 Video Element (used for direct MP4/WebM sources if provided) -->
+          <video
+            id="trailer-video"
+            class="trailer-video"
+            playsinline
+            preload="metadata"
+            hidden
+          ></video>
+
+          <!-- YouTube IFrame Player Container (used for official YouTube trailer embeds) -->
+          <div id="trailer-yt-container" class="trailer-yt-container" hidden></div>
+
+          <!-- Loading Indicator while trailer initializes -->
+          <div id="trailer-loading" class="trailer-loading" role="status" aria-live="polite" hidden>
+            <span class="trailer-spinner" aria-hidden="true"></span>
+            <span>Loading official trailer...</span>
+          </div>
+
+          <!-- Animated Multi-Scene Visual Stage (idle poster stage & visual preview fallback) -->
+          <div class="trailer-stage" id="trailer-stage">
+            <img id="trailer-backdrop" class="trailer-backdrop" src="assets/backdrops/dune-part-three.jpg" alt="">
+            <div class="trailer-light-sweep" aria-hidden="true"></div>
+            <div class="trailer-vignette"></div>
+            <div class="trailer-letterbox trailer-letterbox--top" aria-hidden="true"></div>
+            <div class="trailer-letterbox trailer-letterbox--bottom" aria-hidden="true"></div>
+
+            <!-- Dynamic Poster + Title Slate (shown during trailer scenes) -->
+            <div class="trailer-slate" id="trailer-slate" aria-hidden="true">
+              <img id="trailer-slate-poster" class="trailer-slate__poster" src="assets/posters/dune-part-three.jpg" alt="">
+              <div class="trailer-slate__meta">
+                <span class="trailer-slate__tag" id="trailer-slate-tag">COMING SOON</span>
+                <strong class="trailer-slate__title" id="trailer-slate-title">Dune: Part Three</strong>
+                <span class="trailer-slate__sub" id="trailer-slate-sub">Sci-Fi • Adventure</span>
+              </div>
+            </div>
+
+            <!-- Live Cinematic Preview Caption Overlay (active during playback) -->
+            <div class="trailer-reel-overlay" id="trailer-reel-overlay" aria-live="polite">
+              <span class="trailer-reel-badge" id="trailer-reel-badge">OFFICIAL PREVIEW</span>
+              <p class="trailer-reel-caption" id="trailer-reel-caption"></p>
+            </div>
+          </div>
+
+          <!-- Suitable Error Overlay / Banner when YouTube or source video cannot play -->
+          <div class="trailer-error" id="trailer-error" role="alert" hidden>
+            <span class="trailer-error__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            </span>
+            <div class="trailer-error__body">
+              <h3 class="trailer-error__title" id="trailer-error-title">Trailer Video Unplayable</h3>
+              <p class="trailer-error__message" id="trailer-error-message">
+                We could not play this trailer video. The video source may be unavailable, unsupported, or blocked offline.
+              </p>
+            </div>
+            <div class="trailer-error__actions">
+              <button type="button" id="trailer-retry-btn" class="pill-btn pill-btn--trailer">Retry</button>
+              <button type="button" id="trailer-fallback-btn" class="pill-btn">Play Trailer Reel</button>
+              <a id="trailer-error-yt" class="pill-btn pill-btn--book" href="https://www.youtube.com/" target="_blank" rel="noopener">
+                Watch on YouTube &#8599;
+              </a>
+              <button type="button" id="trailer-error-dismiss" class="trailer-error__dismiss" aria-label="Dismiss error banner" title="Dismiss">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Center Play Button (Horizontal Trailer Page aesthetic) -->
+          <button
+            type="button"
+            id="trailer-center-play"
+            class="trailer-center-play"
+            aria-label="Play trailer"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="7,4 20,12 7,20" />
+            </svg>
+          </button>
+
+          <!-- Bottom Progress & Control Bar (Vertical Page bar + interactive scrubber) -->
+          <div class="trailer-controls" id="trailer-controls">
+            <button type="button" id="trailer-toggle-btn" class="trailer-ctrl-btn" aria-label="Play or pause trailer">
+              <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M7 5v14l11-7z" />
+              </svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="5" width="4" height="14" rx="1" />
+                <rect x="14" y="5" width="4" height="14" rx="1" />
+              </svg>
+            </button>
+
+            <div
+              class="trailer-progress"
+              id="trailer-progress"
+              role="slider"
+              tabindex="0"
+              aria-label="Trailer timeline"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div class="trailer-progress__fill" id="trailer-progress-fill"></div>
+              <div class="trailer-progress__thumb" id="trailer-progress-thumb"></div>
+            </div>
+
+            <span class="trailer-time" id="trailer-time">0:00 / 0:24</span>
+
+            <button type="button" id="trailer-mute-btn" class="trailer-ctrl-btn" aria-label="Toggle trailer sound" title="Sound">
+              <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              </svg>
+              <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="m22 9-6 6M16 9l6 6" />
+              </svg>
+            </button>
+
+            <a
+              id="trailer-youtube-link"
+              class="trailer-yt-link"
+              href="https://www.youtube.com/"
+              target="_blank"
+              rel="noopener"
+              title="Watch official trailer on YouTube"
+            >
+              YouTube &#8599;
+            </a>
+
+            <button type="button" id="trailer-fullscreen-btn" class="trailer-ctrl-btn" aria-label="Toggle fullscreen" title="Fullscreen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="trailer-bottom-actions">
+          <button type="button" id="back-to-details-btn" class="pill-btn pill-btn--back">
+            <span class="pill-btn__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 19-7-7 7-7" />
+                <path d="M19 12H5" />
+              </svg>
+            </span>
+            <span>Back to Details</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===== Prototype Footer Bar ===== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="movies.html" class="pill-btn pill-btn--mobile-back">Back to Movies</a>
+
+      <div class="footer-right">
+        <button type="button" id="about-us-btn" class="about-link">About us</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== About Us Modal Dialog ===== -->
+  <dialog id="about-dialog" class="about-dialog" aria-labelledby="about-dialog-title">
+    <div class="about-dialog__header">
+      <h2 id="about-dialog-title">About CineVerse</h2>
+      <button type="button" id="about-close-btn" class="about-dialog__close" aria-label="Close About dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <p>
+      <strong>CineVerse</strong> is a university cinema ticket-booking web application crafted by Group No. 3.
+      Browse upcoming releases, inspect movie details, preview trailers, and book seats seamlessly across partner theaters.
+    </p>
+    <p class="about-dialog__meta">Your Movie. Your Moment. Your Universe.</p>
+  </dialog>
+
+  <script src="js/movie-data.js"></script>
+  <script src="js/coming-soon.js"></script>
+</body>
+</html>
